@@ -17,9 +17,9 @@
 # ----------------------------------------------------------------------
 
 import sys
-from optparse import OptionParser, OptionGroup, BadOptionError, AmbiguousOptionError
+from optparse import AmbiguousOptionError, BadOptionError, OptionGroup, OptionParser
 
-from . import __version__, __description__, LOGGER, DEFAULT_PATH
+from . import DEFAULT_PATH, LOGGER, __description__, __version__
 from .command.execute import ExecuteCommand
 from .command.noop import NoOpCommand
 from .command.print_config_names import PrintConfigNamesCommand
@@ -27,7 +27,7 @@ from .command.print_path import PrintPathCommand
 from .command.stdin import STDINCommand
 from .config.loader import ConfigLoader
 from .filter import FILTER_GROUPS, FILTERS_BY_LONG_OPTION
-from .transformer import TransformerBuilder, IdentityTransformer
+from .transformer import IdentityTransformer, TransformerBuilder
 
 
 class CommandLineParser(OptionParser):

@@ -37,7 +37,7 @@ def render(template):
     # Rainbow is not installed when building it.
     sys.path.insert(0, ROOT)
     try:
-        from rainbow.filter import FILTERS, FILTER_GROUPS
+        from rainbow.filter import FILTER_GROUPS, FILTERS
     finally:
         sys.path.remove(ROOT)
 

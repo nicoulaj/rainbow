@@ -20,15 +20,17 @@ import re
 
 from rainbow import ansi
 from rainbow.filter import FILTERS_BY_NAME
-from rainbow.transformer import IdentityTransformer
-from rainbow.transformer import InsertAfterRegexTransformer
-from rainbow.transformer import InsertBeforeAndAfterRegexTransformer
-from rainbow.transformer import InsertBeforeRegexTransformer
-from rainbow.transformer import ListTransformer
-from rainbow.transformer import ReplaceRegexTransformer
-from rainbow.transformer import ReplaceTransformer
-from rainbow.transformer import DummyTransformerBuilder
-from rainbow.transformer import TransformerBuilder
+from rainbow.transformer import (
+    DummyTransformerBuilder,
+    IdentityTransformer,
+    InsertAfterRegexTransformer,
+    InsertBeforeAndAfterRegexTransformer,
+    InsertBeforeRegexTransformer,
+    ListTransformer,
+    ReplaceRegexTransformer,
+    ReplaceTransformer,
+    TransformerBuilder,
+)
 
 
 def test_identity():

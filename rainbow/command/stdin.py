@@ -25,7 +25,7 @@ from rainbow.ansi import ANSI_RESET_ALL
 from rainbow.transformer import IdentityTransformer
 
 
-class STDINCommand(object):
+class STDINCommand:
     def __init__(self, transformer=IdentityTransformer(), encoding=sys.getdefaultencoding()):
         self.transformer = transformer
         self.encoding = encoding

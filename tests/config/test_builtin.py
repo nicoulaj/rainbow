@@ -24,15 +24,15 @@ from rainbow.ansi import (
     ANSI_BACKGROUND_BLUE,
     ANSI_BACKGROUND_CYAN,
     ANSI_BACKGROUND_GREEN,
+    ANSI_BACKGROUND_LIGHT_BLUE,
+    ANSI_BACKGROUND_LIGHT_CYAN,
+    ANSI_BACKGROUND_LIGHT_GREEN,
+    ANSI_BACKGROUND_LIGHT_RED,
+    ANSI_BACKGROUND_LIGHT_YELLOW,
     ANSI_BACKGROUND_MAGENTA,
     ANSI_BACKGROUND_RED,
     ANSI_BACKGROUND_RESET,
     ANSI_BACKGROUND_YELLOW,
-    ANSI_BACKGROUND_LIGHT_RED,
-    ANSI_BACKGROUND_LIGHT_GREEN,
-    ANSI_BACKGROUND_LIGHT_YELLOW,
-    ANSI_BACKGROUND_LIGHT_BLUE,
-    ANSI_BACKGROUND_LIGHT_CYAN,
     ANSI_BLINK,
     ANSI_BLINK_RAPID,
     ANSI_BOLD,
@@ -40,15 +40,15 @@ from rainbow.ansi import (
     ANSI_FOREGROUND_BLUE,
     ANSI_FOREGROUND_CYAN,
     ANSI_FOREGROUND_GREEN,
+    ANSI_FOREGROUND_LIGHT_BLUE,
+    ANSI_FOREGROUND_LIGHT_CYAN,
+    ANSI_FOREGROUND_LIGHT_GREEN,
+    ANSI_FOREGROUND_LIGHT_RED,
+    ANSI_FOREGROUND_LIGHT_YELLOW,
     ANSI_FOREGROUND_MAGENTA,
     ANSI_FOREGROUND_RED,
     ANSI_FOREGROUND_RESET,
     ANSI_FOREGROUND_YELLOW,
-    ANSI_FOREGROUND_LIGHT_RED,
-    ANSI_FOREGROUND_LIGHT_GREEN,
-    ANSI_FOREGROUND_LIGHT_YELLOW,
-    ANSI_FOREGROUND_LIGHT_BLUE,
-    ANSI_FOREGROUND_LIGHT_CYAN,
     ANSI_HIDE,
     ANSI_ITALIC,
     ANSI_NEGATIVE,
@@ -63,8 +63,8 @@ from rainbow.ansi import (
     ANSI_UNDERLINE_DOUBLE,
 )
 from rainbow.config.loader import ConfigLoader
-from rainbow.transformer import DummyTransformerBuilder, TransformerBuilder, ListTransformer, ReplaceTransformer
-from tests.test_utils import BUILTIN_CONFIGS_NAMES, BUILTIN_CONFIGS_REFERENCES, BUILTIN_CONFIGS_REFERENCE_PAIRS
+from rainbow.transformer import DummyTransformerBuilder, ListTransformer, ReplaceTransformer, TransformerBuilder
+from tests.test_utils import BUILTIN_CONFIGS_NAMES, BUILTIN_CONFIGS_REFERENCE_PAIRS, BUILTIN_CONFIGS_REFERENCES
 
 # Use this to update references.
 # NEVER commit it with True!
@@ -94,7 +94,7 @@ def test_config_has_at_least_one_reference(config):
 
 @pytest.mark.parametrize('config', BUILTIN_CONFIGS_NAMES)
 def test_config_loads_without_errors(config):
-    (transformer, errors) = load_builtin_config(config)
+    (_transformer, errors) = load_builtin_config(config)
     assert not errors
 
 
@@ -159,7 +159,7 @@ def test_config_by_reference(test):
     if GENERATE_REFERENCES:
         with open(expected_file, 'w') as f:
             for line in actual_lines:
-                f.write('%s\n' % line)
+                f.write(f'{line}\n')
 
     with open(expected_file) as f:
         expected_lines = f.read().splitlines()

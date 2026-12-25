@@ -20,7 +20,7 @@ import re
 
 import pytest
 
-from rainbow import LOGGER, DEFAULT_PATH
+from rainbow import DEFAULT_PATH, LOGGER
 from rainbow.cli import CommandLineParser
 from rainbow.command.execute import ExecuteCommand
 from rainbow.command.noop import NoOpCommand
@@ -28,8 +28,9 @@ from rainbow.command.print_config_names import PrintConfigNamesCommand
 from rainbow.command.print_path import PrintPathCommand
 from rainbow.command.stdin import STDINCommand
 from rainbow.filter import FILTERS_BY_NAME
-from rainbow.transformer import TransformerBuilder, DummyTransformerBuilder, IdentityTransformer
-from .test_utils import FILTERS_WITH_SHORT_OPTION, FILTERS_WITH_LONG_OPTION
+from rainbow.transformer import DummyTransformerBuilder, IdentityTransformer, TransformerBuilder
+
+from .test_utils import FILTERS_WITH_LONG_OPTION, FILTERS_WITH_SHORT_OPTION
 
 
 def parse(args, stdout_builder=None, stderr_builder=None):

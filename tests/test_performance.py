@@ -17,6 +17,7 @@
 # ----------------------------------------------------------------------
 
 from textwrap import dedent
+
 from .test_utils import run, run_python, run_rainbow, stdin_empty
 
 

@@ -16,10 +16,9 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
-import sys
-
 import logging
 import os
+import sys
 
 __prog__ = __name__
 __author__ = 'Julien Nicoulaud'

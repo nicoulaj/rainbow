@@ -23,11 +23,12 @@ import pytest
 import rainbow
 from rainbow import ansi
 from rainbow.__main__ import main
+
 from .test_utils import (
-    stdin_empty_all_variants,
-    stdin_from_string_all_variants,
-    stdin_from_file_all_variants,
     FILTERS_WITH_LONG_OPTION,
+    stdin_empty_all_variants,
+    stdin_from_file_all_variants,
+    stdin_from_string_all_variants,
 )
 
 rainbow.ENABLE_STDOUT = True

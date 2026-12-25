@@ -17,7 +17,7 @@
 # ----------------------------------------------------------------------
 
 
-class NoOpCommand(object):
+class NoOpCommand:
     def __init__(self, exit_code=0):
         self.exit_code = exit_code
 

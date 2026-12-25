@@ -31,7 +31,7 @@ def test_empty_path(capsys):
 
 def test_default_path(capsys):
     assert PrintPathCommand(DEFAULT_PATH).run() == 0
-    out, err = capsys.readouterr()
+    out, _err = capsys.readouterr()
     assert os.path.expanduser('~/.rainbow') in out
     assert os.path.join(os.sep, 'etc', 'rainbow') in out
     assert os.path.join(os.sep, 'rainbow', 'config', 'builtin') in out

@@ -19,13 +19,14 @@
 import pytest
 
 import rainbow
-from rainbow import ansi, __version__
-from rainbow.filter import FILTERS, FILTER_GROUPS
+from rainbow import __version__, ansi
+from rainbow.filter import FILTER_GROUPS, FILTERS
+
 from .test_utils import (
     run_rainbow,
     stdin_empty_all_variants,
-    stdin_from_string_all_variants,
     stdin_from_file_all_variants,
+    stdin_from_string_all_variants,
 )
 
 rainbow.ENABLE_ANSI_STDOUT = True
@@ -76,7 +77,7 @@ def test_version(capfd, stdin):
     with stdin:
         assert run_rainbow(['--version']) == 0
         out, err = capfd.readouterr()
-        assert out == 'rainbow %s\n' % __version__
+        assert out == f'rainbow {__version__}\n'
         assert err == ''
 
 

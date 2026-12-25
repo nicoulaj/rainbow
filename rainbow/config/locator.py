@@ -22,7 +22,7 @@ from os.path import isfile, join
 from rainbow import LOGGER
 
 
-class ConfigLocator(object):
+class ConfigLocator:
     def __init__(self, paths=None):
         self.paths = paths or []
 

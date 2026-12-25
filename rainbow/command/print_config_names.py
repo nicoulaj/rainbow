@@ -19,7 +19,7 @@
 import os
 
 
-class PrintConfigNamesCommand(object):
+class PrintConfigNamesCommand:
     def __init__(self, paths=None):
         self.paths = paths or []
 

@@ -18,9 +18,8 @@
 
 import pytest
 
-from rainbow.config.loader import ConfigLoader, PRECOMMANDS
-from rainbow.transformer import IdentityTransformer
-from rainbow.transformer import TransformerBuilder
+from rainbow.config.loader import PRECOMMANDS, ConfigLoader
+from rainbow.transformer import IdentityTransformer, TransformerBuilder
 
 
 def load_by_name(config):
@@ -54,7 +53,7 @@ def load_from_command_line(args):
 
 
 def test_load_unresolvable_config_file():
-    (stdout_transformer, stderr_transformer, errors) = load_by_name('does_not_exist')
+    (_stdout_transformer, _stderr_transformer, errors) = load_by_name('does_not_exist')
     assert errors == ['Could not resolve config "does_not_exist"']
 
 

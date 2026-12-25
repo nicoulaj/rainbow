@@ -16,12 +16,13 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
-import sys
 import logging
+import sys
 from logging import Formatter
 
 import rainbow
-from . import LOGGER, DEFAULT_PATH
+
+from . import DEFAULT_PATH, LOGGER
 from .cli import CommandLineParser
 from .transformer import DummyTransformerBuilder
 

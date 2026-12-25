@@ -16,16 +16,17 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
-import sys
 
 import pytest
 
 from rainbow import ansi
 from rainbow.config.parser import ConfigParser
-from rainbow.transformer import IdentityTransformer
-from rainbow.transformer import InsertBeforeAndAfterRegexTransformer
-from rainbow.transformer import ListTransformer
-from rainbow.transformer import TransformerBuilder
+from rainbow.transformer import (
+    IdentityTransformer,
+    InsertBeforeAndAfterRegexTransformer,
+    ListTransformer,
+    TransformerBuilder,
+)
 
 
 def parse(config):
@@ -41,7 +42,7 @@ def parse(config):
 
 
 def test_parse_inexistent_config():
-    (stdout_transformer, stderr_transformer, errors) = parse('does_not_exist')
+    (_stdout_transformer, _stderr_transformer, errors) = parse('does_not_exist')
     assert errors == ['Could not open config file "does_not_exist"']
 
 
@@ -73,7 +74,6 @@ def test_parse_empty_filters_and_general_sections():
     assert isinstance(stderr_transformer, IdentityTransformer)
 
 
-@pytest.mark.skipif(condition=sys.version_info[0] < 3, reason='Issue #2: Python 2 does not detect duplicate sections')
 def test_parse_two_empty_filters_sections():
     (stdout_transformer, stderr_transformer, errors) = parse('tests/data/cfg/config005.cfg')
     assert errors == ['Duplicate section "filters" in "tests/data/cfg/config005.cfg"']

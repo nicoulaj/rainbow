@@ -20,7 +20,7 @@
 import pytest
 
 from hatch_build import GENERATED_FILES, render
-from rainbow.filter import FILTERS, FILTER_GROUPS
+from rainbow.filter import FILTER_GROUPS, FILTERS
 
 COMPLETIONS = ['completion.bash', 'completion.zsh']
 

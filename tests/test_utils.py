@@ -43,12 +43,8 @@ FILTERS_WITH_LONG_OPTION = [f for g in FILTER_GROUPS for f in g.filters if f.lon
 # Configs collections
 # ----------------------------------------------------------------------
 
-if sys.version_info.major == 3:
-    unicode = str
-BUILTIN_CONFIGS_NAMES = [
-    unicode(os.path.splitext(os.path.basename(f))[0]) for f in glob.glob('rainbow/config/builtin/*.cfg')
-]
-BUILTIN_CONFIGS_REFERENCES = dict((f, glob.glob('tests/data/ref/%s-*.log' % f)) for f in BUILTIN_CONFIGS_NAMES)
+BUILTIN_CONFIGS_NAMES = [os.path.splitext(os.path.basename(f))[0] for f in glob.glob('rainbow/config/builtin/*.cfg')]
+BUILTIN_CONFIGS_REFERENCES = dict((f, glob.glob(f'tests/data/ref/{f}-*.log')) for f in BUILTIN_CONFIGS_NAMES)
 BUILTIN_CONFIGS_REFERENCE_PAIRS = [(f, r) for f in BUILTIN_CONFIGS_NAMES for r in BUILTIN_CONFIGS_REFERENCES[f]]
 
 # ----------------------------------------------------------------------
@@ -74,7 +70,7 @@ def run_python(script, pipe=True):
 
 
 def run_rainbow(args, pipe=True):
-    return run([RAINBOW_EXECUTABLE] + args, pipe)
+    return run([RAINBOW_EXECUTABLE, *args], pipe)
 
 
 # ----------------------------------------------------------------------
@@ -143,7 +139,7 @@ class StringAsFileStdin(CustomStdin):
         stdin_file = tempfile.mktemp()
         with open(stdin_file, 'w') as f:
             f.write(self.contents)
-        return open(stdin_file, 'r')
+        return open(stdin_file)
 
     def __str__(self):
         return 'file stdin with fixed contents'

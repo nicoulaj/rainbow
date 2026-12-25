@@ -41,7 +41,7 @@ PRECOMMANDS = [
 ]
 
 
-class ConfigLoader(object):
+class ConfigLoader:
     def __init__(self, stdout_builder, stderr_builder, paths=None, error_handler=lambda error: None):
         self.locator = ConfigLocator(paths)
         self.parser = ConfigParser(stdout_builder, stderr_builder, paths, error_handler)
@@ -52,7 +52,7 @@ class ConfigLoader(object):
         if config_file:
             self.parser.parse_file(config_file)
         else:
-            self.error_handler('Could not resolve config "%s"' % config)
+            self.error_handler(f'Could not resolve config "{config}"')
 
     def load_config_from_command_line(self, command_line_args):
         LOGGER.debug('Trying to load config from command line "%s".', command_line_args)

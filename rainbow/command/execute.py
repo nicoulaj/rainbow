@@ -31,7 +31,7 @@ from rainbow.transformer import IdentityTransformer
 NEW_LINE = re.compile('\n|\r\n')
 
 
-class ExecuteCommand(object):
+class ExecuteCommand:
     def __init__(
         self,
         args,

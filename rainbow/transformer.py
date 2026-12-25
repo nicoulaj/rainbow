@@ -22,7 +22,7 @@ import re
 from . import LOGGER
 
 
-class IdentityTransformer(object):
+class IdentityTransformer:
     def __init__(self):
         pass
 
@@ -46,7 +46,7 @@ class ReplaceTransformer(IdentityTransformer):
         return line.replace(self.value, self.replacement)
 
     def __str__(self):
-        return 'replace "%s" with "%s"' % (self.value, self.replacement)
+        return f'replace "{self.value}" with "{self.replacement}"'
 
     def __eq__(self, other):
         return isinstance(other, self.__class__) and (self.value, self.replacement) == (other.value, other.replacement)
@@ -62,7 +62,7 @@ class ReplaceRegexTransformer(IdentityTransformer):
         return self.regex.sub(self.replacement, line)
 
     def __str__(self):
-        return 'replace "%s" with "%s"' % (self.regex.pattern, self.replacement)
+        return f'replace "{self.regex.pattern}" with "{self.replacement}"'
 
     def __eq__(self, other):
         return isinstance(other, self.__class__) and (self.regex, self.replacement) == (other.regex, other.replacement)
@@ -78,7 +78,7 @@ class InsertBeforeRegexTransformer(IdentityTransformer):
         return self.regex.sub(self.before + r'\g<0>', line)
 
     def __str__(self):
-        return 'insert "%s" before "%s"' % (self.before, self.regex.pattern)
+        return f'insert "{self.before}" before "{self.regex.pattern}"'
 
     def __eq__(self, other):
         return isinstance(other, self.__class__) and (self.regex, self.before) == (other.regex, other.before)
@@ -94,7 +94,7 @@ class InsertAfterRegexTransformer(IdentityTransformer):
         return self.regex.sub(r'\g<0>' + self.after, line)
 
     def __str__(self):
-        return 'insert "%s" after "%s"' % (self.after, self.regex.pattern)
+        return f'insert "{self.after}" after "{self.regex.pattern}"'
 
     def __eq__(self, other):
         return isinstance(other, self.__class__) and (self.regex, self.after) == (other.regex, other.after)
@@ -111,7 +111,7 @@ class InsertBeforeAndAfterRegexTransformer(IdentityTransformer):
         return self.regex.sub(self.before + r'\g<0>' + self.after, line)
 
     def __str__(self):
-        return 'insert "%s" before and "%s" after "%s"' % (self.before, self.after, self.regex.pattern)
+        return f'insert "{self.before}" before and "{self.after}" after "{self.regex.pattern}"'
 
     def __eq__(self, other):
         return isinstance(other, self.__class__) and (self.regex, self.before, self.after) == (
@@ -138,7 +138,7 @@ class ListTransformer(IdentityTransformer):
         return isinstance(other, self.__class__) and self.transformers == other.transformers
 
 
-class DummyTransformerBuilder(object):
+class DummyTransformerBuilder:
     def __init__(self):
         self.transformers = []
 

@@ -26,8 +26,8 @@ from rainbow import ansi
 from rainbow.command.stdin import STDINCommand
 from tests.test_utils import (
     stdin_empty_all_variants,
-    stdin_from_string_all_variants,
     stdin_from_file_all_variants,
+    stdin_from_string_all_variants,
     stdin_pipe,
 )
 
