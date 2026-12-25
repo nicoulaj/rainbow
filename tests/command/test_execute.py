@@ -431,3 +431,26 @@ def test_interrupted(stdin):
 def test_malformed_utf8(stdin):
     with stdin:
         assert ExecuteCommand(['cat', 'tests/data/UTF-8-test.txt']).run() == 0
+
+
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
+def test_multibyte_character_split_between_reads(capfd, stdin):
+    script = r"""
+        import sys, time
+        for data in b'\xc3', b'\xa9\n':
+            sys.stdout.buffer.write(data)
+            sys.stdout.flush()
+            time.sleep(0.5)
+    """
+    with stdin:
+        assert ExecuteCommand([sys.executable, '-c', dedent(script)]).run() == 0
+        out, _ = capfd.readouterr()
+        assert out == 'é\n' + ansi.ANSI_RESET_ALL
+
+
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
+def test_truncated_multibyte_character(capfd, stdin):
+    with stdin:
+        assert ExecuteCommand([sys.executable, '-c', r"import sys; sys.stdout.buffer.write(b'a\xc3')"]).run() == 0
+        out, _ = capfd.readouterr()
+        assert out == 'a\ra\ufffd' + ansi.ANSI_RESET_ALL

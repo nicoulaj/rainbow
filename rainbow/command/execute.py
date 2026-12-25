@@ -16,6 +16,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
+import codecs
 import errno
 import os
 import pty
@@ -48,9 +49,6 @@ class ExecuteCommand:
     def encode(self, string):
         return string.encode(self.encoding, 'replace')
 
-    def decode(self, bytes):
-        return bytes.decode(self.encoding, 'replace')
-
     def run(self):
 
         stdin_fd = sys.stdin.fileno()
@@ -73,6 +71,8 @@ class ExecuteCommand:
         readables = [stdin_fd, out_master, err_master]
         writables = {stdin_fd: in_slave, out_master: stdout_fd, err_master: stderr_fd}
         buffers = {out_master: '', err_master: ''}
+        # Characters can be split between two reads.
+        decoders = {fd: codecs.getincrementaldecoder(self.encoding)('replace') for fd in buffers}
         transformers = {out_master: self.stdout_transformer, err_master: self.stderr_transformer}
 
         try:
@@ -87,13 +87,14 @@ class ExecuteCommand:
                             raise  # no cover
                         data = None
                     write_fd = writables[read_fd]
-                    if data:
-                        data_str = self.decode(data)
-                        if read_fd == stdin_fd:
-                            os.write(write_fd, self.encode(data_str))
-                            for read_fd in buffers:
-                                buffers[read_fd] = ''
-                        else:
+                    if data and read_fd == stdin_fd:
+                        os.write(write_fd, data)
+                        for fd in buffers:
+                            buffers[fd] = ''
+                        continue
+                    if read_fd != stdin_fd:
+                        data_str = decoders[read_fd].decode(data or b'', final=not data)
+                        if data_str:
                             lines = NEW_LINE.split(buffers[read_fd] + data_str)
                             transformer = transformers[read_fd]
                             if lines[0] and buffers[read_fd]:
@@ -105,7 +106,7 @@ class ExecuteCommand:
                                 buffers[read_fd] = lines[-1]
                             else:
                                 buffers[read_fd] = ''
-                    else:
+                    if not data:
                         if read_fd == stdin_fd:
                             os.close(write_fd)
                         else:
