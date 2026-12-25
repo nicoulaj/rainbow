@@ -45,7 +45,6 @@ Changelog = "https://github.com/nicoulaj/rainbow/releases"
 
 [dependency-groups]
 dev = [
-    "flake8",
     # Needed by the tests of hatch_build.py.
     "hatchling",
     "jinja2",
@@ -54,6 +53,7 @@ dev = [
     "pytest-cov",
     "pytest-timeout",
     "pytest-xdist",
+    "ruff",
 ]
 
 [tool.hatch.version]
@@ -67,6 +67,18 @@ packages = ["rainbow"]
 
 # Generates and installs the man page and shell completions.
 [tool.hatch.build.targets.wheel.hooks.custom]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "RUF", "SIM", "UP", "W"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["rainbow.transformer.IdentityTransformer", "sys.getdefaultencoding"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -4,7 +4,11 @@ uv = "0.14.0"
 
 [tasks.lint]
 description = "Check code style"
-run = "uv run --locked flake8 --max-line-length 120 rainbow tests hatch_build.py"
+run = ["uv run --locked ruff check", "uv run --locked ruff format --check"]
+
+[tasks.format]
+description = "Fix code style"
+run = ["uv run --locked ruff check --fix", "uv run --locked ruff format"]
 
 [tasks.test]
 description = "Tests, optionally filtered: mise run test tests/test_cli.py"
