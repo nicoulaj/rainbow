@@ -13,13 +13,9 @@ rainbow
    :target: https://pypi.org/project/rainbow
    :alt: python versions
 
-.. image:: https://github.com/nicoulaj/rainbow/actions/workflows/tests.yml/badge.svg
+.. image:: https://github.com/nicoulaj/rainbow/actions/workflows/build.yml/badge.svg
    :target: https://github.com/nicoulaj/rainbow/actions
    :alt: continuous integration
-
-.. image:: https://api.codeclimate.com/v1/badges/724f29330eb898c7516b/test_coverage
-   :target: https://codeclimate.com/github/nicoulaj/rainbow/test_coverage
-   :alt: test Coverage
 
 .. image:: https://badges.gitter.im/nicoulaj/rainbow.svg
    :target: https://gitter.im/nicoulaj/rainbow
@@ -30,7 +26,7 @@ rainbow
 **Easily colorize commands output using patterns.**
 ::
 
-  rainbow [ --COLOR=PATTERN ... | --conf CONF ] COMMAND
+  rainbow [ --COLOR=PATTERN ... | --config CONFIG ] COMMAND
 
 
 Examples
@@ -72,8 +68,17 @@ The syntax for writing configs is straightforward, see the
 for examples. See also the `commands support table <https://github.com/nicoulaj/rainbow/blob/master/CONTRIBUTING.md>`_.
 
 
+Environment variables
+~~~~~~~~~~~~~~~~~~~~~
+
+-  ``RAINBOW_CONFIGS``: directory where configs are searched first.
+-  ``RAINBOW_ENABLE_STDOUT`` and ``RAINBOW_ENABLE_STDERR``: set to ``1`` or ``0`` to force or disable colors. By default, they are enabled if the output is a terminal.
+
+
 Installation
 ------------
+
+Rainbow requires Python 3.11 or later, on Linux or macOS.
 
 Using packages
 ~~~~~~~~~~~~~~
@@ -83,20 +88,18 @@ Using packages
 ============================================  ============================================
  Debian / RPM based                            `rainbow repository <https://software.opensuse.org/download.html?project=home%3Anicoulaj%3Arainbow&package=rainbow>`_ (`sources here <https://build.opensuse.org/package/show/home:nicoulaj:rainbow/rainbow>`_)
  Arch Linux                                    `AUR/rainbow <https://aur.archlinux.org/packages/rainbow>`_ / `AUR/rainbow-git <https://aur.archlinux.org/packages/rainbow-git>`_
- pip                                           `PyPI: rainbow <https://pypi.org/project/rainbow>`_
+ PyPI                                          ``uv tool install rainbow`` or ``pipx install rainbow``
 ============================================  ============================================
 
 
 Building from sources
 ~~~~~~~~~~~~~~~~~~~~~
 
-You can build from sources this way:
+You can install the development version with `uv <https://docs.astral.sh/uv>`_:
 
 ::
 
-    git clone git://github.com/nicoulaj/rainbow.git
-    cd rainbow
-    python setup.py build install --user
+    uv tool install git+https://github.com/nicoulaj/rainbow
 
 
 Contributing
@@ -108,7 +111,7 @@ Contributions are welcome, please see `CONTRIBUTING <https://github.com/nicoulaj
 License
 -------
 
-This project is a fork of `Linibou's colorex <http://bitbucket.org/linibou/colorex>`_.
-It is is released under the terms of the `GNU General Public
-License <http://www.gnu.org/licenses/gpl.html>`_. See ``COPYING`` for
+This project is a fork of Linibou's colorex.
+It is released under the terms of the `GNU General Public
+License <https://www.gnu.org/licenses/gpl-3.0.html>`_. See ``COPYING`` for
 details.
