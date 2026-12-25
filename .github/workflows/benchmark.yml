@@ -1,0 +1,30 @@
+name: ⏱️ Benchmark
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    name: ⏱️ Benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - name: 📥 Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: 🧰 Install uv
+      uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      with:
+        version: 2026.12.16
+
+    - name: ⏱️ Run benchmarks
+      run: mise run benchmark
