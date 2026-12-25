@@ -406,3 +406,11 @@ def test_help():
     assert not errors
     assert isinstance(command, NoOpCommand)
     assert command.exit_code == 0
+
+
+def test_disable_stderr_filtering():
+    (command, errors) = parse(['--red', 'test', '--disable-stderr-filtering', 'true'])
+    assert not errors
+    assert isinstance(command, ExecuteCommand)
+    assert command.stdout_transformer != IdentityTransformer()
+    assert command.stderr_transformer == IdentityTransformer()
