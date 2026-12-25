@@ -1,0 +1,23 @@
+# uv installs Python itself, see .python-version.
+[tools]
+uv = "0.14.0"
+
+[tasks.lint]
+description = "Check code style"
+run = "uv run --locked flake8 --max-line-length 120 rainbow tests hatch_build.py"
+
+[tasks.test]
+description = "Tests, optionally filtered: mise run test tests/test_cli.py"
+run = "uv run --locked pytest --numprocesses auto --benchmark-skip"
+
+[tasks.coverage]
+description = "Tests, with a coverage report in build/coverage"
+run = "uv run --locked pytest --numprocesses auto --benchmark-skip --cov --cov-report term --cov-report html:build/coverage"
+
+[tasks.benchmark]
+description = "Benchmarks"
+run = "uv run --locked pytest --benchmark-only --benchmark-min-time=0.01"
+
+[tasks.build]
+description = "Build the source distribution and wheel in dist"
+run = "uv build"

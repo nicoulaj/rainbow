@@ -17,57 +17,32 @@
 # ----------------------------------------------------------------------
 
 
-from distutils.dist import Distribution
-
 import pytest
 
-from rainbow.build import GenerateCompletion, GenerateManPage
+from hatch_build import GENERATED_FILES, render
 from rainbow.filter import FILTERS, FILTER_GROUPS
 
-COMPLETION_SHELLS = ['bash', 'zsh']
+COMPLETIONS = ['completion.bash', 'completion.zsh']
 
 
-def generate_completion(request, shell):
-    path = 'build/tests-workspace/completion_' + shell + '_' + request.node.name
-    command = GenerateCompletion(Distribution())
-    setattr(command, 'shell', shell)
-    setattr(command, 'output', path)
-    command.run()
-    return open(path).read()
-
-
-@pytest.mark.parametrize("shell", COMPLETION_SHELLS)
-def test_completion_filter_included(request, shell):
-    completion = generate_completion(request, shell)
+@pytest.mark.parametrize("template", COMPLETIONS)
+def test_completion_filter_included(template):
+    completion = render(template)
     for filter in FILTERS:
         if filter.short_option:
             assert '-' + filter.short_option in completion
         assert '--' + filter.long_option in completion
 
 
-@pytest.mark.parametrize("shell", COMPLETION_SHELLS)
-def test_completion_ends_with_new_line(request, shell):
-    completion = generate_completion(request, shell)
-    assert completion[-1] == '\n'
-
-
-def generate_man_page(request):
-    path = 'build/tests-workspace/manpage_' + request.node.name
-    command = GenerateManPage(Distribution())
-    setattr(command, 'output', path)
-    command.run()
-    return open(path).read()
-
-
-def test_manpage_filter_group_included(request):
-    man_page = generate_man_page(request)
+def test_manpage_filter_group_included():
+    man_page = render('rainbow.man')
     for filter_group in FILTER_GROUPS:
         assert filter_group.name in man_page
         assert filter_group.help in man_page
 
 
-def test_manpage_filter_included(request):
-    man_page = generate_man_page(request)
+def test_manpage_filter_included():
+    man_page = render('rainbow.man')
     for filter in FILTERS:
         if filter.short_option:
             assert '\\-' + filter.short_option in man_page
@@ -75,6 +50,6 @@ def test_manpage_filter_included(request):
         assert filter.help in man_page
 
 
-def test_manpage_ends_with_new_line(request):
-    man_page = generate_man_page(request)
-    assert man_page[-1] == '\n'
+@pytest.mark.parametrize("template", GENERATED_FILES)
+def test_ends_with_new_line(template):
+    assert render(template)[-1] == '\n'

@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling>=1.27", "jinja2>=3"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rainbow"
+dynamic = ["version"]
+description = "Colorize commands output using patterns."
+readme = "README.rst"
+license = "GPL-3.0-or-later"
+license-files = ["COPYING"]
+authors = [{ name = "Julien Nicoulaud", email = "julien.nicoulaud@gmail.com" }]
+keywords = ["color", "colorize", "colorizer", "pattern"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: System Administrators",
+    "Natural Language :: English",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: POSIX",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+    "Topic :: System",
+    "Topic :: Utilities",
+]
+
+[project.scripts]
+rainbow = "rainbow.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/nicoulaj/rainbow"
+Issues = "https://github.com/nicoulaj/rainbow/issues"
+Changelog = "https://github.com/nicoulaj/rainbow/releases"
+
+[dependency-groups]
+dev = [
+    "flake8",
+    # Needed by the tests of hatch_build.py.
+    "hatchling",
+    "jinja2",
+    "pytest",
+    "pytest-benchmark",
+    "pytest-cov",
+    "pytest-timeout",
+    "pytest-xdist",
+]
+
+[tool.hatch.version]
+path = "rainbow/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/.*"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["rainbow"]
+
+# Generates the man page and shell completions.
+[tool.hatch.build.targets.wheel.hooks.custom]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 60
+addopts = ["--strict-markers", "--strict-config"]
+
+[tool.coverage.run]
+source = ["rainbow"]
+
+[tool.coverage.report]
+fail_under = 95
+exclude_also = [
+    "no cover",
+    'if __name__ == .__main__.:',
+]
