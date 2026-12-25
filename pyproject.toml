@@ -65,7 +65,7 @@ exclude = ["/.*"]
 [tool.hatch.build.targets.wheel]
 packages = ["rainbow"]
 
-# Generates the man page and shell completions.
+# Generates and installs the man page and shell completions.
 [tool.hatch.build.targets.wheel.hooks.custom]
 
 [tool.pytest.ini_options]

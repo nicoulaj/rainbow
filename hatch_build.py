@@ -16,7 +16,6 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
-
 import os
 import sys
 
@@ -24,10 +23,11 @@ from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
+# Paths in the installation prefix.
 GENERATED_FILES = {
-    'completion.bash': 'build/completion/rainbow',
-    'completion.zsh': 'build/completion/_rainbow',
-    'rainbow.man': 'build/man/rainbow.1',
+    'completion.bash': 'share/bash-completion/completions/rainbow',
+    'completion.zsh': 'share/zsh/site-functions/_rainbow',
+    'rainbow.man': 'share/man/man1/rainbow.1',
 }
 
 
@@ -47,11 +47,12 @@ def render(template):
 
 
 class CustomBuildHook(BuildHookInterface):
-    """Generate the man page and shell completions."""
+    """Generate the man page and shell completions, and install them."""
 
     def initialize(self, version, build_data):
         for template, path in GENERATED_FILES.items():
-            output = os.path.join(self.root, path)
+            output = os.path.join(self.root, 'build', path)
             os.makedirs(os.path.dirname(output), exist_ok=True)
             with open(output, 'w', encoding='utf-8') as f:
                 f.write(render(template))
+            build_data['shared_data'][output] = path
