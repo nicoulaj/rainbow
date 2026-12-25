@@ -1,0 +1,71 @@
+name-template: '$RESOLVED_VERSION'
+tag-template: '$RESOLVED_VERSION'
+
+# Changes pushed directly to master are listed too.
+include-commits: true
+
+# Changes are categorized by the Conventional Commits type of their title, or by label for pull requests.
+# The first match wins. Keep in sync with the table in CONTRIBUTING.md.
+categories:
+  - type: pre-exclude
+    when:
+      conventional:
+        type: chore
+        scope: release
+  - title: '💥 Breaking changes'
+    semver-increment: major
+    exclusive: true
+    when:
+      conventional:
+        breaking: true
+  - title: '🚀 Features'
+    semver-increment: minor
+    exclusive: true
+    when:
+      - conventional:
+          types: [ feat, perf ]
+      - labels: [ feature, improvement ]
+  - title: '🐛 Bug fixes'
+    exclusive: true
+    when:
+      - conventional:
+          type: fix
+      - label: bug
+  - title: '⬆️ Dependencies'
+    exclusive: true
+    when:
+      - conventional:
+          type: build
+          scopes: [ deps, deps-dev ]
+      - label: dependencies
+  - title: '📚 Documentation'
+    exclusive: true
+    when:
+      conventional:
+        type: docs
+  - title: '🏗️ Build and CI'
+    exclusive: true
+    when:
+      conventional:
+        types: [ build, ci ]
+  - title: '🧹 Internal changes'
+    exclusive: true
+    when:
+      conventional:
+        types: [ refactor, test, style, chore ]
+  - title: '🧰 Other changes'
+
+pr-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
+commit-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE)'
+change-title-escapes: '\<*_&@'
+
+replacers:
+  # The type is already given by the category.
+  - target: change-title
+    search: '/^(?:feat|perf|fix|build|docs|ci|refactor|test|style|chore)(?:\([^)]*\))?!?: (.*)$/'
+    replace: '\u$1'
+
+template: |
+  $CHANGES
+
+  **Full changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG

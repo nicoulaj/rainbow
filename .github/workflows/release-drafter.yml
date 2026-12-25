@@ -1,0 +1,25 @@
+name: 📝 Release Drafter
+
+on:
+  push:
+    branches:
+      - master
+
+permissions: {}
+
+concurrency:
+  group: release-drafter
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    name: 📝 Draft release notes
+    if: github.repository == 'nicoulaj/rainbow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # to update the draft release
+      pull-requests: read # to list the merged pull requests
+    steps:
+    - name: 📝 Update draft release
+      uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0

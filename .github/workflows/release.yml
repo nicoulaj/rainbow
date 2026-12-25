@@ -71,3 +71,20 @@ jobs:
 
     - name: 🚀 Publish
       uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  notes:
+    name: 📝 Finalize release notes
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # to update the draft release
+      pull-requests: read # to list the merged pull requests
+    steps:
+    - name: 📝 Update draft release
+      uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
+      with:
+        name: ${{ github.ref_name }}
+        tag: ${{ github.ref_name }}
+        version: ${{ github.ref_name }}
+        commitish: ${{ github.ref }}
