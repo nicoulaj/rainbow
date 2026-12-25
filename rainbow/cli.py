@@ -19,7 +19,7 @@
 import sys
 from optparse import AmbiguousOptionError, BadOptionError, OptionGroup, OptionParser
 
-from . import DEFAULT_PATH, LOGGER, __description__, __version__
+from . import DEFAULT_PATH, LOGGER, __description__, __prog__, __version__
 from .command.execute import ExecuteCommand
 from .command.noop import NoOpCommand
 from .command.print_config_names import PrintConfigNamesCommand
@@ -34,6 +34,7 @@ class CommandLineParser(OptionParser):
     def __init__(self, paths=None, stdout_builder=None, stderr_builder=None, error_handler=lambda error: None):
         OptionParser.__init__(
             self,
+            prog=__prog__,
             usage='%prog [options] -- command [args...] ',
             version='%prog ' + __version__,
             description=__description__,

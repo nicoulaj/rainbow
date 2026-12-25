@@ -16,6 +16,9 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
+import subprocess
+import sys
+
 import pytest
 
 import rainbow
@@ -103,3 +106,8 @@ def test_help_filter_included(capfd, stdin):
             assert '--' + filter.long_option in out
             assert filter.help in out
             assert err == ''
+
+
+def test_run_as_module():
+    out = subprocess.check_output([sys.executable, '-m', 'rainbow', '--version'], text=True)
+    assert out == f'rainbow {__version__}\n'

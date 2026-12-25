@@ -70,3 +70,7 @@ def main(args=None):
     finally:
         LOGGER.removeHandler(logger_console_handler)
         LOGGER.setLevel(logging.INFO)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
