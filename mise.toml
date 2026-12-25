@@ -25,3 +25,43 @@ run = "uv run --locked pytest --benchmark-only --benchmark-min-time=0.01"
 [tasks.build]
 description = "Build the source distribution and wheel in dist"
 run = "uv build"
+
+[tasks.release]
+description = "Tag a release and push it, which starts the Release workflow: mise run release 3.0.0"
+usage = 'arg "<version>" help="Version to release"'
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+version=$usage_version
+fail() { echo "ERROR: $*" >&2; exit 1; }
+[[ "$version" =~ ^([0-9]+)\.([0-9]+)\.[0-9]+((a|b|rc)[0-9]+)?$ ]] || fail "invalid version $version"
+next=${BASH_REMATCH[1]}.$((BASH_REMATCH[2] + 1)).0.dev0
+
+# Work in a new clone, to not depend on the state of this one and leave nothing behind on failure.
+origin=$(git remote get-url origin)
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+git clone --quiet --branch master "$origin" "$dir"
+cd "$dir"
+base=$(git rev-parse HEAD)
+
+[[ -z "$(git tag --list "$version")" ]] || fail "tag $version already exists"
+[[ -n "$(gh run list --workflow build.yml --commit "$base" --status success --json databaseId --jq '.[].databaseId')" ]] ||
+  fail "the build of master ($base) has not succeeded, see https://github.com/nicoulaj/rainbow/actions"
+
+set_version() {
+  sed -i.bak "s/^__version__ = .*/__version__ = '$1'/" rainbow/__init__.py && rm rainbow/__init__.py.bak
+  git commit --quiet --all --gpg-sign --message "chore(release): $2"
+}
+set_version "$version" "$version"
+git tag --sign --message "$version" "$version"
+set_version "$next" "prepare next version"
+
+echo
+git log --format='%h %an  %s%d' "$base..HEAD"
+read -r -p "Push these signed commits and tag $version to $origin? [y/N] " answer
+[[ "$answer" == [yY] ]] || fail "cancelled, nothing was pushed"
+git push --atomic origin HEAD:refs/heads/master "refs/tags/$version"
+echo "Approve the deployment: https://github.com/nicoulaj/rainbow/actions/workflows/release.yml"
+'''
