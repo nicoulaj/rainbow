@@ -1,0 +1,11 @@
+test 1
+    Start 1: testbook
+
+1: Test command: /home/user/project/build/testbook
+1: ********* Start testing of TestBook *********
+1: PASS   : TestBook::initTestCase()
+1: FAIL!  : TestBook::title() Compared values are not the same
+1:    Loc: [/home/user/project/testbook.cpp(12)]
+1: PASS   : TestBook::cleanupTestCase()
+1: Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1ms
+1/1 Test #1: testbook .........................***Failed    0.01 sec

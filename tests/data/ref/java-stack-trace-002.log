@@ -1,0 +1,10 @@
+2022-10-26 10:59:25,123 ERROR Could not start the application
+java.lang.IllegalStateException: Could not load the books
+	at com.example.myproject.Author.getBooks(Author.java:38)
+	at com.example.myproject.Bootstrap.main(Bootstrap.java:14)
+Caused by: java.lang.NullPointerException: title
+	at com.example.myproject.Book.getId(Book.java:22)
+	... 1 common frames omitted
+Caused by: java.io.IOException: closed
+	at com.example.myproject.Book.read(Book.java:31)
+	... 2 more

@@ -1,0 +1,10 @@
+2022-10-26 10:59:25,123 ERROR Could not start the application
+[FOREGROUND_RED]java.lang.IllegalStateException: Could not load the books[FOREGROUND_RESET]
+[FOREGROUND_RED]	at com.example.myproject.Author.getBooks(Author.java:38)[FOREGROUND_RESET]
+[FOREGROUND_RED]	at com.example.myproject.Bootstrap.main(Bootstrap.java:14)[FOREGROUND_RESET]
+[FOREGROUND_RED]Caused by: java.lang.NullPointerException: title[FOREGROUND_RESET]
+[FOREGROUND_RED]	at com.example.myproject.Book.getId(Book.java:22)[FOREGROUND_RESET]
+[FOREGROUND_RED]	... 1 common frames omitted[FOREGROUND_RESET]
+[FOREGROUND_RED]Caused by: java.io.IOException: closed[FOREGROUND_RESET]
+[FOREGROUND_RED]	at com.example.myproject.Book.read(Book.java:31)[FOREGROUND_RESET]
+[FOREGROUND_RED]	... 2 more[FOREGROUND_RESET]
