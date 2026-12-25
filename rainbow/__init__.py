@@ -39,5 +39,13 @@ DEFAULT_PATH = [
     os.path.join(os.sep, os.path.dirname(__file__), 'config', 'builtin'),
 ]
 
-ENABLE_STDOUT = bool(os.environ.get('RAINBOW_ENABLE_STDOUT', sys.stdout.isatty()))
-ENABLE_STDERR = bool(os.environ.get('RAINBOW_ENABLE_STDERR', sys.stderr.isatty()))
+
+def is_enabled(variable, default):
+    value = os.environ.get(variable)
+    if value is None:
+        return default
+    return value.strip().lower() not in ('', '0', 'false', 'no', 'off')
+
+
+ENABLE_STDOUT = is_enabled('RAINBOW_ENABLE_STDOUT', sys.stdout.isatty())
+ENABLE_STDERR = is_enabled('RAINBOW_ENABLE_STDERR', sys.stderr.isatty())
