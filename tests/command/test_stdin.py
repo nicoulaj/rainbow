@@ -72,3 +72,21 @@ def test_interrupted(capfd):
 def test_malformed_utf8(stdin):
     with stdin:
         assert STDINCommand().run() == 0
+
+
+@pytest.mark.parametrize('stdin', stdin_from_file_all_variants('tests/data/UTF-8-test.txt'), ids=str)
+def test_no_transformer(capfdbinary, stdin):
+    with stdin, open('tests/data/UTF-8-test.txt', 'rb') as expected:
+        assert STDINCommand(None).run() == 0
+        out, err = capfdbinary.readouterr()
+        assert out == expected.read()
+        assert err == b''
+
+
+def test_no_transformer_interrupted(capfd):
+    with stdin_pipe():
+        Timer(1.0, os.kill, [os.getpid(), signal.SIGINT]).start()
+        assert STDINCommand(None).run() == 1
+        out, err = capfd.readouterr()
+        assert out == ''
+        assert err == ''

@@ -139,6 +139,8 @@ class ListTransformer(IdentityTransformer):
 
 
 class DummyTransformerBuilder:
+    """Builds no transformer: the output is copied as is."""
+
     def __init__(self):
         self.transformers = []
 
@@ -146,7 +148,7 @@ class DummyTransformerBuilder:
         pass
 
     def build(self):
-        return IdentityTransformer()
+        return None
 
 
 class TransformerBuilder(DummyTransformerBuilder):

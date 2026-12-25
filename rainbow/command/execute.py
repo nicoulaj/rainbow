@@ -34,6 +34,8 @@ NEW_LINE = re.compile('\n|\r\n')
 
 
 class ExecuteCommand:
+    """Run a command and transform its output, or copy it as is if the transformer is None."""
+
     def __init__(
         self,
         args,
@@ -92,7 +94,10 @@ class ExecuteCommand:
                         for fd in buffers:
                             buffers[fd] = ''
                         continue
-                    if read_fd != stdin_fd:
+                    if read_fd != stdin_fd and transformers[read_fd] is None:
+                        if data:
+                            os.write(write_fd, data)
+                    elif read_fd != stdin_fd:
                         data_str = decoders[read_fd].decode(data or b'', final=not data)
                         if data_str:
                             lines = NEW_LINE.split(buffers[read_fd] + data_str)
@@ -110,7 +115,8 @@ class ExecuteCommand:
                         if read_fd == stdin_fd:
                             os.close(write_fd)
                         else:
-                            os.write(write_fd, self.encode(ANSI_RESET_ALL))
+                            if transformers[read_fd] is not None:
+                                os.write(write_fd, self.encode(ANSI_RESET_ALL))
                             os.close(read_fd)
                         readables.remove(read_fd)
                         if out_master not in readables and err_master not in readables:

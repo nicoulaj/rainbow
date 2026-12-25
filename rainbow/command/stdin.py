@@ -26,6 +26,8 @@ from rainbow.transformer import IdentityTransformer
 
 
 class STDINCommand:
+    """Transform the standard input, or copy it as is if the transformer is None."""
+
     def __init__(self, transformer=IdentityTransformer(), encoding=sys.getdefaultencoding()):
         self.transformer = transformer
         self.encoding = encoding
@@ -34,6 +36,14 @@ class STDINCommand:
 
         stdin_fd = sys.stdin.fileno()
         stdout_fd = sys.stdout.fileno()
+
+        if self.transformer is None:
+            try:
+                while data := os.read(stdin_fd, 65536):
+                    os.write(stdout_fd, data)
+                return 0
+            except KeyboardInterrupt:
+                return 1
 
         reader = codecs.getreader(self.encoding)(os.fdopen(stdin_fd, 'rb'), errors='replace')
         try:

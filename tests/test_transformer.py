@@ -141,7 +141,7 @@ def test_dummy_transformer_builder():
     builder.add_mapping('test1', FILTERS_BY_NAME['foreground-red'])
     builder.add_mapping('test2', FILTERS_BY_NAME['background-green-before'])
     builder.add_mapping('test3', FILTERS_BY_NAME['foreground-yellow-after'])
-    assert isinstance(builder.build(), IdentityTransformer)
+    assert builder.build() is None
 
 
 def test_transformer_builder():

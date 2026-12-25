@@ -27,7 +27,7 @@ from .command.print_path import PrintPathCommand
 from .command.stdin import STDINCommand
 from .config.loader import ConfigLoader
 from .filter import FILTER_GROUPS, FILTERS_BY_LONG_OPTION
-from .transformer import IdentityTransformer, TransformerBuilder
+from .transformer import TransformerBuilder
 
 
 class CommandLineParser(OptionParser):
@@ -113,9 +113,7 @@ class CommandLineParser(OptionParser):
                 self.config_loader.load_config_from_command_line(remaining_args)
 
             stdout_transformer = self.stdout_builder.build()
-            stderr_transformer = (
-                self.stderr_builder.build() if values.enable_stderr_filtering else IdentityTransformer()
-            )
+            stderr_transformer = self.stderr_builder.build() if values.enable_stderr_filtering else None
 
             return ExecuteCommand(remaining_args, stdout_transformer, stderr_transformer)
 

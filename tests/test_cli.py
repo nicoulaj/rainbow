@@ -318,8 +318,8 @@ def test_dummy_transfomer_builder():
     assert not errors
     assert isinstance(command, ExecuteCommand)
     assert command.args == ['true']
-    assert command.stdout_transformer == IdentityTransformer()
-    assert command.stderr_transformer == IdentityTransformer()
+    assert command.stdout_transformer is None
+    assert command.stderr_transformer is None
 
 
 def test_verbose_short_option():
@@ -412,5 +412,5 @@ def test_disable_stderr_filtering():
     (command, errors) = parse(['--red', 'test', '--disable-stderr-filtering', 'true'])
     assert not errors
     assert isinstance(command, ExecuteCommand)
-    assert command.stdout_transformer != IdentityTransformer()
-    assert command.stderr_transformer == IdentityTransformer()
+    assert command.stdout_transformer is not None
+    assert command.stderr_transformer is None

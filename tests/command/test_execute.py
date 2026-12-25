@@ -454,3 +454,19 @@ def test_truncated_multibyte_character(capfd, stdin):
         assert ExecuteCommand([sys.executable, '-c', r"import sys; sys.stdout.buffer.write(b'a\xc3')"]).run() == 0
         out, _ = capfd.readouterr()
         assert out == 'a\ra\ufffd' + ansi.ANSI_RESET_ALL
+
+
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
+def test_no_transformer(capfdbinary, stdin):
+    script = r"""
+        import sys, time
+        for stream in sys.stdout, sys.stderr:
+            stream.buffer.write(b'partial')
+            stream.flush()
+            time.sleep(0.5)
+            stream.buffer.write(b' line \xff\r\n' + 10000 * b'a')
+    """
+    with stdin:
+        assert ExecuteCommand([sys.executable, '-c', dedent(script)], None, None).run() == 0
+        out, err = capfdbinary.readouterr()
+        assert out == err == b'partial line \xff\r\n' + 10000 * b'a'
