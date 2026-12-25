@@ -39,11 +39,15 @@ class ConfigLocator:
             if config_file:
                 return config_file
 
+        return self.locate_config_file_in_paths(config)
+
+    def locate_config_file_in_paths(self, config):
+
         for directory in self.paths:
             if directory:
-                config_file = self.locate_config_file_in_directory(directory, config)
-                if config_file:
-                    return config_file
+                for config_file in (join(directory, config), join(directory, config + '.cfg')):
+                    if isfile(config_file):
+                        return config_file
 
     @staticmethod
     def locate_config_file_in_directory(directory, config):

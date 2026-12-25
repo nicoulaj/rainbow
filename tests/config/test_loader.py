@@ -16,6 +16,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
+import os
+
 import pytest
 
 from rainbow.config.loader import PRECOMMANDS, ConfigLoader
@@ -105,3 +107,15 @@ def test_find_config_name_from_command_line_full_path_precommand(precommand):
 @pytest.mark.parametrize('precommand', PRECOMMANDS)
 def test_find_config_name_from_command_line_full_path_precommand_with_args(precommand):
     assert ConfigLoader.find_config_name_from_command_line([precommand, '--arg', '/usr/bin/foo']) == 'foo'
+
+
+@pytest.mark.parametrize('name', ['diff', 'diff.cfg'])
+def test_command_line_ignores_files_in_current_directory(monkeypatch, tmp_path, name):
+    (tmp_path / name).write_text('not a config')
+    paths = [os.path.abspath('rainbow/config/builtin')]
+    monkeypatch.chdir(tmp_path)
+    errors = []
+    stdout_builder = TransformerBuilder()
+    ConfigLoader(stdout_builder, TransformerBuilder(), paths, errors.append).load_config_from_command_line(['diff'])
+    assert not errors
+    assert stdout_builder.transformers

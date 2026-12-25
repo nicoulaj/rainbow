@@ -59,7 +59,8 @@ class ConfigLoader:
 
         config_name = self.find_config_name_from_command_line(command_line_args)
         if config_name:
-            config_file = self.locator.locate_config_file(config_name)
+            # Do not look in the current directory, it can contain unrelated files with the name of the command.
+            config_file = self.locator.locate_config_file_in_paths(config_name)
             if config_file:
                 self.parser.parse_file(config_file)
 
