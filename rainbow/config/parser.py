@@ -44,6 +44,9 @@ class ConfigParser:
         except configparser.DuplicateSectionError as e:
             self.error_handler(f'Duplicate section "{e.section}" in "{config_file}"')
             return
+        except (configparser.Error, UnicodeDecodeError) as e:
+            self.error_handler(f'Invalid config file "{config_file}": {e}')
+            return
 
         enable_stderr_filtering = True
 

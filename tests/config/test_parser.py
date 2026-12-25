@@ -373,3 +373,12 @@ def test_parse_invalid_stderr_filtering_value():
     assert errors == ['Invalid value "foo" for key "enable-stderr-filtering" in config "tests/data/cfg/config029.cfg"']
     assert isinstance(stdout_transformer, IdentityTransformer)
     assert isinstance(stderr_transformer, IdentityTransformer)
+
+
+@pytest.mark.parametrize('contents', [b'not a config', b'\xff\xfe'])
+def test_parse_malformed_config(tmp_path, contents):
+    config = tmp_path / 'malformed.cfg'
+    config.write_bytes(contents)
+    (_, _, errors) = parse(str(config))
+    assert len(errors) == 1
+    assert errors[0].startswith(f'Invalid config file "{config}": ')
