@@ -28,7 +28,7 @@ def test_noop(capsys):
     assert err == ''
 
 
-@pytest.mark.parametrize("exit_code", range(-256, 256), ids=str)
+@pytest.mark.parametrize('exit_code', range(-256, 256), ids=str)
 def test_noop_with_exit_code(capsys, exit_code):
     assert NoOpCommand(exit_code).run() == exit_code
     out, err = capsys.readouterr()

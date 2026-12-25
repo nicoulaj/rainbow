@@ -25,7 +25,7 @@ from rainbow.filter import FILTERS, FILTER_GROUPS
 COMPLETIONS = ['completion.bash', 'completion.zsh']
 
 
-@pytest.mark.parametrize("template", COMPLETIONS)
+@pytest.mark.parametrize('template', COMPLETIONS)
 def test_completion_filter_included(template):
     completion = render(template)
     for filter in FILTERS:
@@ -50,6 +50,6 @@ def test_manpage_filter_included():
         assert filter.help in man_page
 
 
-@pytest.mark.parametrize("template", GENERATED_FILES)
+@pytest.mark.parametrize('template', GENERATED_FILES)
 def test_ends_with_new_line(template):
     assert render(template)[-1] == '\n'

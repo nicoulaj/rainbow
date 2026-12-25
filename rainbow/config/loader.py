@@ -37,16 +37,12 @@ PRECOMMANDS = [
     'csh',
     'ksh',
     'fish',
-    'zsh'
+    'zsh',
 ]
 
 
 class ConfigLoader(object):
-    def __init__(self,
-                 stdout_builder,
-                 stderr_builder,
-                 paths=None,
-                 error_handler=lambda error: None):
+    def __init__(self, stdout_builder, stderr_builder, paths=None, error_handler=lambda error: None):
         self.locator = ConfigLocator(paths)
         self.parser = ConfigParser(stdout_builder, stderr_builder, paths, error_handler)
         self.error_handler = error_handler

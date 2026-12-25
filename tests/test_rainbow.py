@@ -21,14 +21,18 @@ import pytest
 import rainbow
 from rainbow import ansi, __version__
 from rainbow.filter import FILTERS, FILTER_GROUPS
-from .test_utils import run_rainbow, stdin_empty_all_variants, stdin_from_string_all_variants, \
-    stdin_from_file_all_variants
+from .test_utils import (
+    run_rainbow,
+    stdin_empty_all_variants,
+    stdin_from_string_all_variants,
+    stdin_from_file_all_variants,
+)
 
 rainbow.ENABLE_ANSI_STDOUT = True
 rainbow.ENABLE_ANSI_STDERR = True
 
 
-@pytest.mark.parametrize("stdin", stdin_empty_all_variants(), ids=str)
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
 def test_true(capfd, stdin):
     with stdin:
         assert run_rainbow(['true']) == 0
@@ -37,7 +41,7 @@ def test_true(capfd, stdin):
         assert err == ansi.ANSI_RESET_ALL
 
 
-@pytest.mark.parametrize("stdin", stdin_empty_all_variants(), ids=str)
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
 def test_false(capfd, stdin):
     with stdin:
         assert run_rainbow(['false']) == 1
@@ -46,28 +50,28 @@ def test_false(capfd, stdin):
         assert err == ansi.ANSI_RESET_ALL
 
 
-@pytest.mark.parametrize("stdin", stdin_from_string_all_variants('line\n'), ids=str)
+@pytest.mark.parametrize('stdin', stdin_from_string_all_variants('line\n'), ids=str)
 def test_read_from_stdin(capfd, stdin):
     with stdin:
         assert run_rainbow([]) == 0
         out, err = capfd.readouterr()
-        assert out == "line\n" + ansi.ANSI_RESET_ALL
+        assert out == 'line\n' + ansi.ANSI_RESET_ALL
         assert err == ''
 
 
-@pytest.mark.parametrize("stdin", stdin_empty_all_variants(), ids=str)
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
 def test_malformed_utf8_from_command(stdin):
     with stdin:
         assert run_rainbow(['cat', 'tests/data/UTF-8-test.txt']) == 0
 
 
-@pytest.mark.parametrize("stdin", stdin_from_file_all_variants('tests/data/UTF-8-test.txt'), ids=str)
+@pytest.mark.parametrize('stdin', stdin_from_file_all_variants('tests/data/UTF-8-test.txt'), ids=str)
 def test_malformed_utf8_from_stdin(stdin):
     with stdin:
         assert run_rainbow([]) == 0
 
 
-@pytest.mark.parametrize("stdin", stdin_empty_all_variants(), ids=str)
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
 def test_version(capfd, stdin):
     with stdin:
         assert run_rainbow(['--version']) == 0
@@ -76,7 +80,7 @@ def test_version(capfd, stdin):
         assert err == ''
 
 
-@pytest.mark.parametrize("stdin", stdin_empty_all_variants(), ids=str)
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
 def test_help_filter_group(capfd, stdin):
     with stdin:
         assert run_rainbow(['--help']) == 0
@@ -87,7 +91,7 @@ def test_help_filter_group(capfd, stdin):
             assert err == ''
 
 
-@pytest.mark.parametrize("stdin", stdin_empty_all_variants(), ids=str)
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
 def test_help_filter_included(capfd, stdin):
     with stdin:
         assert run_rainbow(['--help']) == 0

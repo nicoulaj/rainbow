@@ -114,8 +114,11 @@ class InsertBeforeAndAfterRegexTransformer(IdentityTransformer):
         return 'insert "%s" before and "%s" after "%s"' % (self.before, self.after, self.regex.pattern)
 
     def __eq__(self, other):
-        return isinstance(other, self.__class__) and (self.regex, self.before, self.after) == \
-                                                     (other.regex, other.before, other.after)
+        return isinstance(other, self.__class__) and (self.regex, self.before, self.after) == (
+            other.regex,
+            other.before,
+            other.after,
+        )
 
 
 class ListTransformer(IdentityTransformer):
@@ -147,7 +150,6 @@ class DummyTransformerBuilder(object):
 
 
 class TransformerBuilder(DummyTransformerBuilder):
-
     def add_mapping(self, pattern, filter):
         LOGGER.debug('Binding pattern "%s" with filter "%s".', pattern, filter)
         self.transformers.append(self.make_transformer(re.compile(pattern), filter))

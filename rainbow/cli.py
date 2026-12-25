@@ -31,15 +31,13 @@ from .transformer import TransformerBuilder, IdentityTransformer
 
 
 class CommandLineParser(OptionParser):
-    def __init__(self,
-                 paths=None,
-                 stdout_builder=None,
-                 stderr_builder=None,
-                 error_handler=lambda error: None):
-        OptionParser.__init__(self,
-                              usage='%prog [options] -- command [args...] ',
-                              version='%prog ' + __version__,
-                              description=__description__)
+    def __init__(self, paths=None, stdout_builder=None, stderr_builder=None, error_handler=lambda error: None):
+        OptionParser.__init__(
+            self,
+            usage='%prog [options] -- command [args...] ',
+            version='%prog ' + __version__,
+            description=__description__,
+        )
         self.disable_interspersed_args()
         self.formatter.max_help_position = 50
         self.formatter.width = 150
@@ -48,50 +46,58 @@ class CommandLineParser(OptionParser):
         self.stderr_builder = stderr_builder or TransformerBuilder()
         self.error_handler = error_handler
         self.config_loader = ConfigLoader(self.stdout_builder, self.stderr_builder, paths, error_handler)
-        self.add_option('-f',
-                        '--config',
-                        action='callback',
-                        callback=self.handle_config_option,
-                        type='string',
-                        help='Load a config file defining patterns. '
-                             'This option can be called several times.')
-        self.add_option('-v',
-                        '--verbose',
-                        action='callback',
-                        callback=self.handle_verbosity_option,
-                        help='Turn on verbose mode. '
-                             'This option can be called several times to increase the verbosity level.')
-        self.add_option('--print-path',
-                        action='callback',
-                        callback=self.handle_print_path_option,
-                        help='Print config paths.')
-        self.add_option('--print-config-names',
-                        action='callback',
-                        callback=self.handle_print_config_names_option,
-                        help='Print config names.')
-        self.add_option('--disable-stderr-filtering',
-                        action='store_false',
-                        dest='enable_stderr_filtering',
-                        default=True,
-                        help='Disable STDERR filtering, which can have unexpected effects on command directly '
-                             'using tty.')
+        self.add_option(
+            '-f',
+            '--config',
+            action='callback',
+            callback=self.handle_config_option,
+            type='string',
+            help='Load a config file defining patterns. This option can be called several times.',
+        )
+        self.add_option(
+            '-v',
+            '--verbose',
+            action='callback',
+            callback=self.handle_verbosity_option,
+            help='Turn on verbose mode. This option can be called several times to increase the verbosity level.',
+        )
+        self.add_option(
+            '--print-path', action='callback', callback=self.handle_print_path_option, help='Print config paths.'
+        )
+        self.add_option(
+            '--print-config-names',
+            action='callback',
+            callback=self.handle_print_config_names_option,
+            help='Print config names.',
+        )
+        self.add_option(
+            '--disable-stderr-filtering',
+            action='store_false',
+            dest='enable_stderr_filtering',
+            default=True,
+            help='Disable STDERR filtering, which can have unexpected effects on command directly using tty.',
+        )
 
         for group in FILTER_GROUPS:
             option_group = OptionGroup(self, group.name, group.help)
             for f in group.filters:
                 if f.short_option:
-                    option_group.add_option('-' + f.short_option,
-                                            '--' + f.long_option,
-                                            action='callback',
-                                            callback=self.handle_pattern_option,
-                                            type='string',
-                                            help=f.help)
+                    option_group.add_option(
+                        '-' + f.short_option,
+                        '--' + f.long_option,
+                        action='callback',
+                        callback=self.handle_pattern_option,
+                        type='string',
+                        help=f.help,
+                    )
                 else:
-                    option_group.add_option('--' + f.long_option,
-                                            action='callback',
-                                            callback=self.handle_pattern_option,
-                                            type='string',
-                                            help=f.help)
+                    option_group.add_option(
+                        '--' + f.long_option,
+                        action='callback',
+                        callback=self.handle_pattern_option,
+                        type='string',
+                        help=f.help,
+                    )
             self.add_option_group(option_group)
 
     def parse_args(self, args=None, values=None):
@@ -102,7 +108,6 @@ class CommandLineParser(OptionParser):
             return self.command
 
         if remaining_args:
-
             if not self.stdout_builder.transformers:
                 self.config_loader.load_config_from_command_line(remaining_args)
 

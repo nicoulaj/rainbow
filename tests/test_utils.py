@@ -45,8 +45,9 @@ FILTERS_WITH_LONG_OPTION = [f for g in FILTER_GROUPS for f in g.filters if f.lon
 
 if sys.version_info.major == 3:
     unicode = str
-BUILTIN_CONFIGS_NAMES = [unicode(os.path.splitext(os.path.basename(f))[0])
-                         for f in glob.glob('rainbow/config/builtin/*.cfg')]
+BUILTIN_CONFIGS_NAMES = [
+    unicode(os.path.splitext(os.path.basename(f))[0]) for f in glob.glob('rainbow/config/builtin/*.cfg')
+]
 BUILTIN_CONFIGS_REFERENCES = dict((f, glob.glob('tests/data/ref/%s-*.log' % f)) for f in BUILTIN_CONFIGS_NAMES)
 BUILTIN_CONFIGS_REFERENCE_PAIRS = [(f, r) for f in BUILTIN_CONFIGS_NAMES for r in BUILTIN_CONFIGS_REFERENCES[f]]
 
@@ -64,10 +65,7 @@ def run(command, pipe=True):
         stdin=sys.stdin if pipe else None,
         stdout=sys.stdout if pipe else None,
         stderr=sys.stderr if pipe else None,
-        env=dict(os.environ, **{
-            'RAINBOW_ENABLE_STDOUT': str(True),
-            'RAINBOW_ENABLE_STDERR': str(True)
-        })
+        env=dict(os.environ, **{'RAINBOW_ENABLE_STDOUT': str(True), 'RAINBOW_ENABLE_STDERR': str(True)}),
     )
 
 
@@ -82,6 +80,7 @@ def run_rainbow(args, pipe=True):
 # ----------------------------------------------------------------------
 # Custom STDIN helpers
 # ----------------------------------------------------------------------
+
 
 def stdin_empty():
     return StringAsPipeStdin('')
@@ -100,8 +99,7 @@ def stdin_from_file_all_variants(path):
 
 
 def stdin_from_string_all_variants(contents):
-    return [StringAsFileStdin(contents),
-            StringAsPipeStdin(contents)]
+    return [StringAsFileStdin(contents), StringAsPipeStdin(contents)]
 
 
 class CustomStdin:
@@ -133,7 +131,7 @@ class FileStdin(CustomStdin):
         return open(self.path)
 
     def __str__(self):
-        return "file stdin with fixed contents"
+        return 'file stdin with fixed contents'
 
 
 class StringAsFileStdin(CustomStdin):
@@ -148,7 +146,7 @@ class StringAsFileStdin(CustomStdin):
         return open(stdin_file, 'r')
 
     def __str__(self):
-        return "file stdin with fixed contents"
+        return 'file stdin with fixed contents'
 
 
 class StringAsPipeStdin(CustomStdin):
@@ -163,7 +161,7 @@ class StringAsPipeStdin(CustomStdin):
         return os.fdopen(pipein, 'r')
 
     def __str__(self):
-        return "pipe stdin with fixed contents"
+        return 'pipe stdin with fixed contents'
 
 
 class PipeStdin(CustomStdin):
@@ -184,4 +182,4 @@ class PipeStdin(CustomStdin):
         self.out.write(string)
 
     def __str__(self):
-        return "pipe stdin"
+        return 'pipe stdin'

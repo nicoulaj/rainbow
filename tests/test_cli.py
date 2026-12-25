@@ -39,7 +39,7 @@ def parse(args, stdout_builder=None, stderr_builder=None):
         paths=None,
         stdout_builder=stdout_builder,
         stderr_builder=stderr_builder,
-        error_handler=lambda error: errors.append(error)
+        error_handler=lambda error: errors.append(error),
     ).parse_args(args)
 
     return command, errors
@@ -52,7 +52,7 @@ def test_empty_args():
     assert command.transformer == IdentityTransformer()
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_SHORT_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_SHORT_OPTION, ids=str)
 def test_filter_short_option(filter):
     (command, errors) = parse(['-' + filter.short_option, 'test'])
     assert not errors
@@ -60,7 +60,7 @@ def test_filter_short_option(filter):
     assert command.transformer == TransformerBuilder.make_transformer(re.compile('test'), filter)
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_LONG_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_LONG_OPTION, ids=str)
 def test_filter_long_option(filter):
     (command, errors) = parse(['--' + filter.long_option, 'test'])
     assert not errors
@@ -68,7 +68,7 @@ def test_filter_long_option(filter):
     assert command.transformer == TransformerBuilder.make_transformer(re.compile('test'), filter)
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_SHORT_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_SHORT_OPTION, ids=str)
 def test_filter_short_option_without_value(filter):
     (command, errors) = parse(['-' + filter.short_option])
     assert len(errors) == 1
@@ -76,7 +76,7 @@ def test_filter_short_option_without_value(filter):
     assert not command
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_LONG_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_LONG_OPTION, ids=str)
 def test_filter_long_option_without_value(filter):
     (command, errors) = parse(['--' + filter.long_option])
     assert len(errors) == 1
@@ -156,7 +156,7 @@ def test_command_that_looks_like_a_long_option_remaining_args_separator():
     assert command.stderr_transformer == IdentityTransformer()
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_LONG_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_LONG_OPTION, ids=str)
 def test_command_with_long_option_filter(filter):
     (command, errors) = parse(['--' + filter.long_option, 'test', 'true'])
     assert not errors
@@ -167,7 +167,7 @@ def test_command_with_long_option_filter(filter):
     assert command.stderr_transformer == transformer
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_SHORT_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_SHORT_OPTION, ids=str)
 def test_command_with_short_option_filter(filter):
     (command, errors) = parse(['-' + filter.short_option, 'test', 'true'])
     assert not errors
@@ -178,7 +178,7 @@ def test_command_with_short_option_filter(filter):
     assert command.stderr_transformer == transformer
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_LONG_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_LONG_OPTION, ids=str)
 def test_command_remaining_args_separator_with_long_option_filter(filter):
     (command, errors) = parse(['--' + filter.long_option, 'test', '--', 'true'])
     assert not errors
@@ -189,7 +189,7 @@ def test_command_remaining_args_separator_with_long_option_filter(filter):
     assert command.stderr_transformer == transformer
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_SHORT_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_SHORT_OPTION, ids=str)
 def test_command_remaining_args_separator_with_short_option_filter(filter):
     (command, errors) = parse(['-' + filter.short_option, 'test', '--', 'true'])
     assert not errors
@@ -200,7 +200,7 @@ def test_command_remaining_args_separator_with_short_option_filter(filter):
     assert command.stderr_transformer == transformer
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_LONG_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_LONG_OPTION, ids=str)
 def test_command_with_option_with_long_option_filter(filter):
     (command, errors) = parse(['--' + filter.long_option, 'test', 'true', '--option'])
     assert not errors
@@ -211,7 +211,7 @@ def test_command_with_option_with_long_option_filter(filter):
     assert command.stderr_transformer == transformer
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_SHORT_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_SHORT_OPTION, ids=str)
 def test_command_with_option_with_short_option_filter(filter):
     (command, errors) = parse(['-' + filter.short_option, 'test', 'true', '--option'])
     assert not errors
@@ -222,7 +222,7 @@ def test_command_with_option_with_short_option_filter(filter):
     assert command.stderr_transformer == transformer
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_LONG_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_LONG_OPTION, ids=str)
 def test_command_with_option_remaining_args_separator_with_long_option_filter(filter):
     (command, errors) = parse(['--' + filter.long_option, 'test', '--', 'true', '--option'])
     assert not errors
@@ -233,7 +233,7 @@ def test_command_with_option_remaining_args_separator_with_long_option_filter(fi
     assert command.stderr_transformer == transformer
 
 
-@pytest.mark.parametrize("filter", FILTERS_WITH_SHORT_OPTION, ids=str)
+@pytest.mark.parametrize('filter', FILTERS_WITH_SHORT_OPTION, ids=str)
 def test_command_with_option_remaining_args_separator_with_short_option_filter(filter):
     (command, errors) = parse(['-' + filter.short_option, 'test', '--', 'true', '--option'])
     assert not errors
@@ -275,41 +275,45 @@ def test_unresolvable_config_file_long_option():
 
 
 def test_config_file_by_relative_path_short_option():
-    (command, errors) = parse(['-f', u'tests/data/cfg/config006.cfg'])
+    (command, errors) = parse(['-f', 'tests/data/cfg/config006.cfg'])
     assert not errors
     assert isinstance(command, STDINCommand)
-    assert command.transformer == TransformerBuilder.make_transformer(re.compile(u'ERROR'),
-                                                                      FILTERS_BY_NAME['foreground-red'])
+    assert command.transformer == TransformerBuilder.make_transformer(
+        re.compile('ERROR'), FILTERS_BY_NAME['foreground-red']
+    )
 
 
 def test_config_file_by_relative_path_without_extension_short_option():
-    (command, errors) = parse(['-f', u'tests/data/cfg/config006'])
+    (command, errors) = parse(['-f', 'tests/data/cfg/config006'])
     assert not errors
     assert isinstance(command, STDINCommand)
-    assert command.transformer == TransformerBuilder.make_transformer(re.compile(u'ERROR'),
-                                                                      FILTERS_BY_NAME['foreground-red'])
+    assert command.transformer == TransformerBuilder.make_transformer(
+        re.compile('ERROR'), FILTERS_BY_NAME['foreground-red']
+    )
 
 
 def test_config_file_by_relative_path_long_option():
-    (command, errors) = parse(['--config', u'tests/data/cfg/config006.cfg'])
+    (command, errors) = parse(['--config', 'tests/data/cfg/config006.cfg'])
     assert not errors
     assert isinstance(command, STDINCommand)
-    assert command.transformer == TransformerBuilder.make_transformer(re.compile(u'ERROR'),
-                                                                      FILTERS_BY_NAME['foreground-red'])
+    assert command.transformer == TransformerBuilder.make_transformer(
+        re.compile('ERROR'), FILTERS_BY_NAME['foreground-red']
+    )
 
 
 def test_config_file_by_relative_path_without_extension_long_option():
-    (command, errors) = parse(['--config', u'tests/data/cfg/config006'])
+    (command, errors) = parse(['--config', 'tests/data/cfg/config006'])
     assert not errors
     assert isinstance(command, STDINCommand)
-    assert command.transformer == TransformerBuilder.make_transformer(re.compile(u'ERROR'),
-                                                                      FILTERS_BY_NAME['foreground-red'])
+    assert command.transformer == TransformerBuilder.make_transformer(
+        re.compile('ERROR'), FILTERS_BY_NAME['foreground-red']
+    )
 
 
 def test_dummy_transfomer_builder():
-    (command, errors) = parse(['true'],
-                              stdout_builder=DummyTransformerBuilder(),
-                              stderr_builder=DummyTransformerBuilder())
+    (command, errors) = parse(
+        ['true'], stdout_builder=DummyTransformerBuilder(), stderr_builder=DummyTransformerBuilder()
+    )
     assert not errors
     assert isinstance(command, ExecuteCommand)
     assert command.args == ['true']

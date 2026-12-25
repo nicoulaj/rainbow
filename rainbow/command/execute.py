@@ -28,15 +28,17 @@ from select import select
 from rainbow.ansi import ANSI_RESET_ALL
 from rainbow.transformer import IdentityTransformer
 
-NEW_LINE = re.compile("\n|\r\n")
+NEW_LINE = re.compile('\n|\r\n')
 
 
 class ExecuteCommand(object):
-    def __init__(self,
-                 args,
-                 stdout_transformer=IdentityTransformer(),
-                 stderr_transformer=IdentityTransformer(),
-                 encoding=sys.getdefaultencoding()):
+    def __init__(
+        self,
+        args,
+        stdout_transformer=IdentityTransformer(),
+        stderr_transformer=IdentityTransformer(),
+        encoding=sys.getdefaultencoding(),
+    ):
         self.args = args
         self.stdout_transformer = stdout_transformer
         self.stderr_transformer = stderr_transformer

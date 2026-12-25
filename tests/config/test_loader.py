@@ -28,11 +28,12 @@ def load_by_name(config):
     stderr_builder = TransformerBuilder()
     errors = []
 
-    ConfigLoader(stdout_builder=stdout_builder,
-                 stderr_builder=stderr_builder,
-                 paths=['tests/data/cfg'],
-                 error_handler=errors.append) \
-        .load_config_by_name(config)
+    ConfigLoader(
+        stdout_builder=stdout_builder,
+        stderr_builder=stderr_builder,
+        paths=['tests/data/cfg'],
+        error_handler=errors.append,
+    ).load_config_by_name(config)
 
     return stdout_builder.build(), stderr_builder.build(), errors
 
@@ -42,11 +43,12 @@ def load_from_command_line(args):
     stderr_builder = TransformerBuilder()
     errors = []
 
-    ConfigLoader(stdout_builder=stdout_builder,
-                 stderr_builder=stderr_builder,
-                 paths=['tests/data/cfg'],
-                 error_handler=errors.append) \
-        .load_config_from_command_line(args)
+    ConfigLoader(
+        stdout_builder=stdout_builder,
+        stderr_builder=stderr_builder,
+        paths=['tests/data/cfg'],
+        error_handler=errors.append,
+    ).load_config_from_command_line(args)
 
     return stdout_builder.build(), stderr_builder.build(), errors
 
@@ -57,14 +59,14 @@ def test_load_unresolvable_config_file():
 
 
 def test_load_empty_config_file():
-    (stdout_transformer, stderr_transformer, errors) = load_by_name(u'tests/data/cfg/config001.cfg')
+    (stdout_transformer, stderr_transformer, errors) = load_by_name('tests/data/cfg/config001.cfg')
     assert not errors
     assert isinstance(stdout_transformer, IdentityTransformer)
     assert isinstance(stderr_transformer, IdentityTransformer)
 
 
 def test_load_empty_config_file_from_command_line():
-    (stdout_transformer, stderr_transformer, errors) = load_from_command_line([u'config001'])
+    (stdout_transformer, stderr_transformer, errors) = load_from_command_line(['config001'])
     assert not errors
     assert isinstance(stdout_transformer, IdentityTransformer)
     assert isinstance(stderr_transformer, IdentityTransformer)
@@ -86,21 +88,21 @@ def test_find_config_name_from_command_line_full_path():
     assert ConfigLoader.find_config_name_from_command_line(['/usr/bin/foo']) == 'foo'
 
 
-@pytest.mark.parametrize("precommand", PRECOMMANDS)
+@pytest.mark.parametrize('precommand', PRECOMMANDS)
 def test_find_config_name_from_command_line_precommand(precommand):
     assert ConfigLoader.find_config_name_from_command_line([precommand, 'foo']) == 'foo'
 
 
-@pytest.mark.parametrize("precommand", PRECOMMANDS)
+@pytest.mark.parametrize('precommand', PRECOMMANDS)
 def test_find_config_name_from_command_line_precommand_with_args(precommand):
     assert ConfigLoader.find_config_name_from_command_line([precommand, '--arg', 'foo']) == 'foo'
 
 
-@pytest.mark.parametrize("precommand", PRECOMMANDS)
+@pytest.mark.parametrize('precommand', PRECOMMANDS)
 def test_find_config_name_from_command_line_full_path_precommand(precommand):
     assert ConfigLoader.find_config_name_from_command_line([precommand, '/usr/bin/foo']) == 'foo'
 
 
-@pytest.mark.parametrize("precommand", PRECOMMANDS)
+@pytest.mark.parametrize('precommand', PRECOMMANDS)
 def test_find_config_name_from_command_line_full_path_precommand_with_args(precommand):
     assert ConfigLoader.find_config_name_from_command_line([precommand, '--arg', '/usr/bin/foo']) == 'foo'

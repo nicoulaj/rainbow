@@ -41,9 +41,11 @@ def render(template):
     finally:
         sys.path.remove(ROOT)
 
-    return Environment(loader=FileSystemLoader(os.path.join(ROOT, 'templates')), keep_trailing_newline=True) \
-        .get_template(template) \
+    return (
+        Environment(loader=FileSystemLoader(os.path.join(ROOT, 'templates')), keep_trailing_newline=True)
+        .get_template(template)
         .render(filters=FILTERS, filter_groups=FILTER_GROUPS)
+    )
 
 
 class CustomBuildHook(BuildHookInterface):

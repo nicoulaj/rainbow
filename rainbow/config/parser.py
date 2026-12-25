@@ -30,11 +30,7 @@ except ImportError:  # no cover
 
 
 class ConfigParser(object):
-    def __init__(self,
-                 stdout_builder,
-                 stderr_builder,
-                 paths=None,
-                 error_handler=lambda error: None):
+    def __init__(self, stdout_builder, stderr_builder, paths=None, error_handler=lambda error: None):
         self.locator = ConfigLocator(paths)
         self.stdout_builder = stdout_builder
         self.stderr_builder = stderr_builder
@@ -56,11 +52,8 @@ class ConfigParser(object):
         enable_stderr_filtering = True
 
         for section in config_parser.sections():
-
             if section == 'general':
-
                 for key, value in config_parser.items(section):
-
                     if key == 'imports':
                         if not value:
                             self.error_handler('Empty imports section in config "%s"' % config_file)
@@ -69,32 +62,35 @@ class ConfigParser(object):
                                 if not config_import:
                                     self.error_handler('Empty import in config "%s"' % config_file)
                                 else:
-                                    config_import_file = self.locator.locate_config_file(config_import,
-                                                                                         dirname(config_file))
+                                    config_import_file = self.locator.locate_config_file(
+                                        config_import, dirname(config_file)
+                                    )
                                     if config_import_file:
                                         self.parse_file(config_import_file)
                                     else:
-                                        self.error_handler('Failed to resolve import of "%s" in config "%s"'
-                                                           % (config_import, config_file))
+                                        self.error_handler(
+                                            'Failed to resolve import of "%s" in config "%s"'
+                                            % (config_import, config_file)
+                                        )
 
                     elif key == 'enable-stderr-filtering':
                         try:
                             enable_stderr_filtering = config_parser.getboolean(section, 'enable-stderr-filtering')
                         except ValueError:
                             self.error_handler(
-                                'Invalid value "%s" for key "%s" in config "%s"' % (value, key, config_file))
+                                'Invalid value "%s" for key "%s" in config "%s"' % (value, key, config_file)
+                            )
 
                     else:
                         self.error_handler('Invalid key "%s" in general section of config "%s"' % (key, config_file))
 
             elif section == 'filters':
-
                 for filter_name, pattern_lines in config_parser.items(section):
-
-                    resolved_filter = \
-                        FILTERS_BY_NAME.get(filter_name) or \
-                        FILTERS_BY_LONG_OPTION.get(filter_name) or \
-                        FILTERS_BY_SHORT_OPTION.get(filter_name)
+                    resolved_filter = (
+                        FILTERS_BY_NAME.get(filter_name)
+                        or FILTERS_BY_LONG_OPTION.get(filter_name)
+                        or FILTERS_BY_SHORT_OPTION.get(filter_name)
+                    )
 
                     if not resolved_filter:
                         self.error_handler('Unknown filter "%s" in config "%s"' % (filter_name, config_file))

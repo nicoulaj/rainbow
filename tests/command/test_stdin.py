@@ -24,11 +24,15 @@ import pytest
 
 from rainbow import ansi
 from rainbow.command.stdin import STDINCommand
-from tests.test_utils import stdin_empty_all_variants, stdin_from_string_all_variants, stdin_from_file_all_variants, \
-    stdin_pipe
+from tests.test_utils import (
+    stdin_empty_all_variants,
+    stdin_from_string_all_variants,
+    stdin_from_file_all_variants,
+    stdin_pipe,
+)
 
 
-@pytest.mark.parametrize("stdin", stdin_empty_all_variants(), ids=str)
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
 def test_empty(capfd, stdin):
     with stdin:
         assert STDINCommand().run() == 0
@@ -37,7 +41,7 @@ def test_empty(capfd, stdin):
         assert err == ''
 
 
-@pytest.mark.parametrize("stdin", stdin_from_string_all_variants('line\n'), ids=str)
+@pytest.mark.parametrize('stdin', stdin_from_string_all_variants('line\n'), ids=str)
 def test_one_line(capfd, stdin):
     with stdin:
         assert STDINCommand().run() == 0
@@ -46,7 +50,7 @@ def test_one_line(capfd, stdin):
         assert err == ''
 
 
-@pytest.mark.parametrize("stdin", stdin_from_string_all_variants('line1\nline2\n'), ids=str)
+@pytest.mark.parametrize('stdin', stdin_from_string_all_variants('line1\nline2\n'), ids=str)
 def test_several_lines(capfd, stdin):
     with stdin:
         assert STDINCommand().run() == 0
@@ -64,7 +68,7 @@ def test_interrupted(capfd):
         assert err == ''
 
 
-@pytest.mark.parametrize("stdin", stdin_from_file_all_variants('tests/data/UTF-8-test.txt'), ids=str)
+@pytest.mark.parametrize('stdin', stdin_from_file_all_variants('tests/data/UTF-8-test.txt'), ids=str)
 def test_malformed_utf8(stdin):
     with stdin:
         assert STDINCommand().run() == 0

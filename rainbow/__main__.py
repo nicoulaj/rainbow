@@ -29,7 +29,7 @@ from .transformer import DummyTransformerBuilder
 def main(args=None):
     logger_console_handler = logging.StreamHandler(sys.stderr)
     try:
-        logger_console_handler.setFormatter(Formatter("%(levelname)s %(message)s"))
+        logger_console_handler.setFormatter(Formatter('%(levelname)s %(message)s'))
         logging.addLevelName(logging.CRITICAL, 'rainbow error:')
         logging.addLevelName(logging.FATAL, 'rainbow error:')
         logging.addLevelName(logging.ERROR, 'rainbow error:')
@@ -46,7 +46,7 @@ def main(args=None):
             paths=DEFAULT_PATH,
             stdout_builder=None if rainbow.ENABLE_STDOUT else DummyTransformerBuilder(),
             stderr_builder=None if rainbow.ENABLE_STDERR else DummyTransformerBuilder(),
-            error_handler=errors.append
+            error_handler=errors.append,
         )
 
         command = parser.parse_args(args)

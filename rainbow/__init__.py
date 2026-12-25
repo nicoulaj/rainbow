@@ -37,7 +37,7 @@ DEFAULT_PATH = [
     os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), __prog__),
     os.path.join(os.path.expanduser('~'), '.' + __prog__),
     os.path.join(os.sep, 'etc', __prog__),
-    os.path.join(os.sep, os.path.dirname(__file__), 'config', 'builtin')
+    os.path.join(os.sep, os.path.dirname(__file__), 'config', 'builtin'),
 ]
 
 ENABLE_STDOUT = bool(os.environ.get('RAINBOW_ENABLE_STDOUT', sys.stdout.isatty()))
