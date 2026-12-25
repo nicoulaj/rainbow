@@ -66,7 +66,7 @@ class ConfigLoader:
     @staticmethod
     def find_config_name_from_command_line(command_line_args):
         for arg in command_line_args:
-            if arg[0] != '-':
+            if not arg.startswith('-'):
                 basename = os.path.basename(arg)
                 if basename not in PRECOMMANDS:
                     return basename

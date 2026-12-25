@@ -76,12 +76,34 @@ def test_error(capfd, stdin, filter):
 
 
 @pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
-def test_stacktrace(capfd, stdin):
+@pytest.mark.parametrize('command', ['does-not-exist', '--does-not-exist'])
+def test_command_not_found(capfd, stdin, command):
     with stdin:
-        assert main(['--does-not-exist']) == 1
+        assert main([command]) == 127
         out, err = capfd.readouterr()
         assert out == ''
-        assert 'No such file or directory' in err
+        assert err == f'rainbow error: Could not execute "{command}": No such file or directory\n'
+
+
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
+def test_command_not_executable(capfd, stdin, tmp_path):
+    command = tmp_path / 'command'
+    command.touch(mode=0o644)
+    with stdin:
+        assert main(['--config', 'tests/data/cfg/config001.cfg', str(command)]) == 126
+        out, err = capfd.readouterr()
+        assert out == ''
+        assert err == f'rainbow error: Could not execute "{command}": Permission denied\n'
+
+
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
+def test_empty_command(capfd, stdin):
+    with stdin:
+        # The error depends on the platform.
+        assert main(['']) in (126, 127)
+        out, err = capfd.readouterr()
+        assert out == ''
+        assert err.startswith('rainbow error: Could not execute "": ')
 
 
 @pytest.mark.parametrize('stdin', stdin_from_string_all_variants('line\n'), ids=str)

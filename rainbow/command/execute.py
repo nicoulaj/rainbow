@@ -25,6 +25,7 @@ import subprocess
 import sys
 from select import select
 
+from rainbow import LOGGER
 from rainbow.ansi import ANSI_RESET_ALL
 from rainbow.transformer import IdentityTransformer
 
@@ -60,7 +61,14 @@ class ExecuteCommand:
         out_master, out_slave = pty.openpty() if sys.stdout.isatty() else os.pipe()
         err_master, err_slave = pty.openpty() if sys.stderr.isatty() else os.pipe()
 
-        p = subprocess.Popen(args=self.args, stdin=in_master, stdout=out_slave, stderr=err_slave)
+        try:
+            p = subprocess.Popen(args=self.args, stdin=in_master, stdout=out_slave, stderr=err_slave)
+        except OSError as e:
+            for fd in (in_master, in_slave, out_master, out_slave, err_master, err_slave):
+                os.close(fd)
+            LOGGER.error('Could not execute "%s": %s', self.args[0], e.strerror)
+            # Same exit codes as shells.
+            return 127 if isinstance(e, FileNotFoundError) else 126
 
         readables = [stdin_fd, out_master, err_master]
         writables = {stdin_fd: in_slave, out_master: stdout_fd, err_master: stderr_fd}
