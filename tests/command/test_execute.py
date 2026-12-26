@@ -17,8 +17,11 @@
 # ----------------------------------------------------------------------
 
 import os
+import pty
 import signal
+import subprocess
 import sys
+import termios
 from textwrap import dedent
 from threading import Timer
 
@@ -122,8 +125,8 @@ def test_identity_partial_line(capfd, stdin):
             == 0
         )
         out, err = capfd.readouterr()
-        assert out == 'stdout1\rstdout1stdout2' + ansi.ANSI_RESET_ALL
-        assert err == 'stderr1\rstderr1stderr2' + ansi.ANSI_RESET_ALL
+        assert out == 'stdout1stdout2' + ansi.ANSI_RESET_ALL
+        assert err == 'stderr1stderr2' + ansi.ANSI_RESET_ALL
 
 
 @pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
@@ -154,8 +157,8 @@ def test_identity_overwritten_line(capfd, stdin):
             == 0
         )
         out, err = capfd.readouterr()
-        assert out == 'stdout1\rstdout1\rstdout2' + ansi.ANSI_RESET_ALL
-        assert err == 'stderr1\rstderr1\rstderr2' + ansi.ANSI_RESET_ALL
+        assert out == 'stdout1\rstdout2' + ansi.ANSI_RESET_ALL
+        assert err == 'stderr1\rstderr2' + ansi.ANSI_RESET_ALL
 
 
 @pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
@@ -240,7 +243,7 @@ def test_bufferized_partial_lines(capfd, stdin):
             == 0
         )
         out, err = capfd.readouterr()
-        assert out == 'std\rstdout1\nstdout2\n' + ansi.ANSI_RESET_ALL
+        assert out == 'stdout1\nstdout2\n' + ansi.ANSI_RESET_ALL
         assert err == ansi.ANSI_RESET_ALL
 
 
@@ -453,7 +456,7 @@ def test_truncated_multibyte_character(capfd, stdin):
     with stdin:
         assert ExecuteCommand([sys.executable, '-c', r"import sys; sys.stdout.buffer.write(b'a\xc3')"]).run() == 0
         out, _ = capfd.readouterr()
-        assert out == 'a\ra\ufffd' + ansi.ANSI_RESET_ALL
+        assert out == 'a\ufffd' + ansi.ANSI_RESET_ALL
 
 
 @pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
@@ -470,3 +473,62 @@ def test_no_transformer(capfdbinary, stdin):
         assert ExecuteCommand([sys.executable, '-c', dedent(script)], None, None).run() == 0
         out, err = capfdbinary.readouterr()
         assert out == err == b'partial line \xff\r\n' + 10000 * b'a'
+
+
+@pytest.mark.parametrize('stdin', stdin_empty_all_variants(), ids=str)
+def test_long_line(capfd, stdin):
+    with stdin:
+        command = [sys.executable, '-c', 'print(20000 * "a" + "b")']
+        assert ExecuteCommand(command, ReplaceTransformer('ab', 'REPLACED')).run() == 0
+        out, _ = capfd.readouterr()
+        assert out == 19999 * 'a' + 'REPLACED\n' + ansi.ANSI_RESET_ALL
+
+
+def run_in_terminal(script, columns=20):
+    """Run a script with rainbow in a terminal, and return what is written to the terminal."""
+    master, slave = pty.openpty()
+    termios.tcsetwinsize(slave, (24, columns))
+    main = """
+        import sys
+        from rainbow.command.execute import ExecuteCommand
+        from rainbow.transformer import ReplaceTransformer
+        ExecuteCommand([sys.executable, '-c', sys.argv[1]], ReplaceTransformer('ab', 'AB')).run()
+    """
+    with subprocess.Popen(
+        [sys.executable, '-c', dedent(main), dedent(script)], stdin=subprocess.DEVNULL, stdout=slave
+    ) as process:
+        os.close(slave)
+        output = b''
+        try:
+            while data := os.read(master, 4096):
+                output += data
+        except OSError:  # The other side of the terminal is closed.
+            pass
+        os.close(master)
+    assert process.returncode == 0
+    return output.decode().replace('\r\n', '\n').removesuffix(ansi.ANSI_RESET_ALL)
+
+
+def test_terminal_long_line():
+    assert run_in_terminal('print(20000 * "a" + "b")') == 19999 * 'a' + 'AB\n'
+
+
+def test_terminal_partial_line_is_redrawn():
+    script = """
+        import time
+        print('a', end='', flush=True)
+        time.sleep(0.5)
+        print('b')
+    """
+    assert run_in_terminal(script) == 'a\rAB\n'
+
+
+@pytest.mark.parametrize('character', ['a', 'é'])
+def test_terminal_partial_wrapped_line_is_not_redrawn(character):
+    script = f"""
+        import time
+        print(20 * '{character}', end='', flush=True)
+        time.sleep(0.5)
+        print('ab')
+    """
+    assert run_in_terminal(script) == 20 * character + 'AB\n'

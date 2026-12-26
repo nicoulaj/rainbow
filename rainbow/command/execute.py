@@ -32,6 +32,53 @@ from rainbow.transformer import IdentityTransformer
 
 NEW_LINE = re.compile('\n|\r\n')
 
+# How long to wait for the end of a line before displaying its beginning, in seconds.
+PARTIAL_LINE_DELAY = 0.02
+
+
+class LineWriter:
+    """Write transformed lines, including incomplete ones such as prompts."""
+
+    def __init__(self, fd, transformer, encoding):
+        self.fd = fd
+        self.transformer = transformer
+        self.encoding = encoding
+        # Characters can be split between two reads.
+        self.decoder = codecs.getincrementaldecoder(encoding)('replace')
+        self.displayed = ''  # Beginning of the current line, already displayed.
+        self.pending = ''  # Rest of the current line, not displayed yet.
+
+    def write(self, data, final=False):
+        *lines, self.pending = NEW_LINE.split(self.pending + self.decoder.decode(data, final))
+        for line in lines:
+            self.write_text(line, '\n')
+            self.displayed = ''
+
+    def flush(self):
+        if self.pending:
+            self.write_text(self.pending)
+            self.displayed += self.pending
+            self.pending = ''
+
+    def reset(self):
+        self.flush()
+        self.displayed = ''
+
+    def write_text(self, text, end=''):
+        if self.displayed and self.can_redraw():
+            output = '\r' + self.transformer.transform(self.displayed + text)
+        else:
+            output = self.transformer.transform(text) if text or not self.displayed else ''
+        os.write(self.fd, (output + end).encode(self.encoding, 'replace'))
+
+    def can_redraw(self):
+        """Going back to the beginning of the line is only possible on terminals, and if the line is not wrapped."""
+        if not os.isatty(self.fd):
+            return False
+        # Some characters take two columns.
+        width = len(self.displayed.expandtabs()) * (1 if self.displayed.isascii() else 2)
+        return width < (os.get_terminal_size(self.fd).columns or 80)
+
 
 class ExecuteCommand:
     """Run a command and transform its output, or copy it as is if the transformer is None."""
@@ -47,9 +94,6 @@ class ExecuteCommand:
         self.stdout_transformer = stdout_transformer
         self.stderr_transformer = stderr_transformer
         self.encoding = encoding
-
-    def encode(self, string):
-        return string.encode(self.encoding, 'replace')
 
     def run(self):
 
@@ -72,16 +116,22 @@ class ExecuteCommand:
 
         readables = [stdin_fd, out_master, err_master]
         writables = {stdin_fd: in_slave, out_master: stdout_fd, err_master: stderr_fd}
-        buffers = {out_master: '', err_master: ''}
-        # Characters can be split between two reads.
-        decoders = {fd: codecs.getincrementaldecoder(self.encoding)('replace') for fd in buffers}
-        transformers = {out_master: self.stdout_transformer, err_master: self.stderr_transformer}
+        writers = {
+            fd: LineWriter(writables[fd], transformer, self.encoding)
+            for fd, transformer in ((out_master, self.stdout_transformer), (err_master, self.stderr_transformer))
+            if transformer
+        }
 
         try:
             os.close(out_slave)
             os.close(err_slave)
             while True:
-                for read_fd in select(readables, [], [])[0]:
+                pending = any(writer.pending for writer in writers.values())
+                ready = select(readables, [], [], PARTIAL_LINE_DELAY if pending else None)[0]
+                for read_fd, writer in writers.items():
+                    if read_fd not in ready:
+                        writer.flush()
+                for read_fd in ready:
                     try:
                         data = os.read(read_fd, 4096)
                     except OSError as e:
@@ -89,38 +139,28 @@ class ExecuteCommand:
                             raise  # no cover
                         data = None
                     write_fd = writables[read_fd]
-                    if data and read_fd == stdin_fd:
+                    writer = writers.get(read_fd)
+                    if writer:
+                        writer.write(data or b'', final=not data)
+                    elif data:
                         os.write(write_fd, data)
-                        for fd in buffers:
-                            buffers[fd] = ''
-                        continue
-                    if read_fd != stdin_fd and transformers[read_fd] is None:
-                        if data:
-                            os.write(write_fd, data)
-                    elif read_fd != stdin_fd:
-                        data_str = decoders[read_fd].decode(data or b'', final=not data)
-                        if data_str:
-                            lines = NEW_LINE.split(buffers[read_fd] + data_str)
-                            transformer = transformers[read_fd]
-                            if lines[0] and buffers[read_fd]:
-                                os.write(write_fd, self.encode('\r'))
-                            for line in lines[:-1]:
-                                os.write(write_fd, self.encode(transformer.transform(line) + '\n'))
-                            if lines[-1]:
-                                os.write(write_fd, self.encode(transformer.transform(lines[-1])))
-                                buffers[read_fd] = lines[-1]
-                            else:
-                                buffers[read_fd] = ''
+                    if data and read_fd == stdin_fd:
+                        # The input is echoed, so the cursor has moved.
+                        for writer in writers.values():
+                            writer.reset()
                     if not data:
                         if read_fd == stdin_fd:
                             os.close(write_fd)
                         else:
-                            if transformers[read_fd] is not None:
-                                os.write(write_fd, self.encode(ANSI_RESET_ALL))
+                            if writer:
+                                writer.flush()
+                                os.write(write_fd, ANSI_RESET_ALL.encode(self.encoding, 'replace'))
                             os.close(read_fd)
                         readables.remove(read_fd)
                         if out_master not in readables and err_master not in readables:
                             return p.wait()
         except KeyboardInterrupt:
+            for writer in writers.values():
+                writer.flush()
             os.kill(p.pid, signal.SIGINT)
         return p.wait()
