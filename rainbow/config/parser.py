@@ -97,7 +97,7 @@ class ConfigParser:
                         self.error_handler(f'Empty pattern for "{filter_name}" in config "{config_file}"')
                         continue
 
-                    for pattern in pattern_lines.splitlines():
+                    for pattern in filter(None, pattern_lines.splitlines()):
                         try:
                             self.stdout_builder.add_mapping(pattern, resolved_filter)
                             if enable_stderr_filtering:

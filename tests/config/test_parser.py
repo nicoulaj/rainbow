@@ -390,3 +390,11 @@ def test_parse_invalid_pattern(tmp_path):
     (stdout_transformer, stderr_transformer, errors) = parse(str(config))
     assert errors == [f'Invalid pattern "(" in config "{config}": missing ), unterminated subpattern at position 0']
     assert stdout_transformer.regex.pattern == stderr_transformer.regex.pattern == 'valid'
+
+
+def test_parse_several_patterns_with_blank_lines_and_comments(tmp_path):
+    config = tmp_path / 'test.cfg'
+    config.write_text('[filters]\nred:\n  # part 1\n  first\n\n  # part 2\n  second\n')
+    (stdout_transformer, _, errors) = parse(str(config))
+    assert not errors
+    assert [t.regex.pattern for t in stdout_transformer.transformers] == ['first', 'second']
