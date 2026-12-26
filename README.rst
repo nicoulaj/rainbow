@@ -28,6 +28,10 @@ rainbow
 
   rainbow [ --COLOR=PATTERN ... | --config CONFIG ] COMMAND
 
+.. image:: https://raw.githubusercontent.com/nicoulaj/rainbow/master/.github/screenshot.svg
+   :target: https://github.com/nicoulaj/rainbow
+   :alt: screenshot
+
 
 Examples
 --------
