@@ -68,6 +68,11 @@ Rainbow can load configuration for each command from files, which is the most co
 
      rainbow mycommand
 
+-  Always use rainbow for the installed commands that have a config, by adding this to ``~/.bashrc`` or ``~/.zshrc``:
+   ::
+
+     eval "$(rainbow --print-aliases)"
+
 The syntax for writing configs is straightforward, see the
 `builtin configs <https://github.com/nicoulaj/rainbow/blob/master/rainbow/config/builtin>`_
 for examples. See also the `commands support table <https://github.com/nicoulaj/rainbow/blob/master/CONTRIBUTING.md>`_.

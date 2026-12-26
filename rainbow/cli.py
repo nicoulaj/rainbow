@@ -23,6 +23,7 @@ from optparse import AmbiguousOptionError, BadOptionError, OptionGroup, OptionPa
 from . import DEFAULT_PATH, LOGGER, __description__, __prog__, __version__
 from .command.execute import ExecuteCommand
 from .command.noop import NoOpCommand
+from .command.print_aliases import PrintAliasesCommand
 from .command.print_config_names import PrintConfigNamesCommand
 from .command.print_path import PrintPathCommand
 from .command.stdin import STDINCommand
@@ -81,6 +82,12 @@ class CommandLineParser(OptionParser):
             action='callback',
             callback=self.handle_print_config_names_option,
             help='Print config names.',
+        )
+        self.add_option(
+            '--print-aliases',
+            action='callback',
+            callback=self.handle_print_aliases_option,
+            help='Print shell aliases for the installed commands that have a config.',
         )
         self.add_option(
             '--color',
@@ -183,6 +190,10 @@ class CommandLineParser(OptionParser):
 
     def handle_print_config_names_option(self, option, opt, value, parser):
         self.command = PrintConfigNamesCommand(DEFAULT_PATH)
+        parser.exit(0)
+
+    def handle_print_aliases_option(self, option, opt, value, parser):
+        self.command = PrintAliasesCommand(DEFAULT_PATH)
         parser.exit(0)
 
     def print_help(self, file=None):

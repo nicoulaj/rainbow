@@ -37,11 +37,11 @@ _rainbow()
   else
   cur=${COMP_WORDS[COMP_CWORD]}
     if [ $COMP_CWORD -eq 1 ]; then
-    COMPREPLY=( $( compgen -W "--version -h --help --print-path --print-config-names --color --disable-stderr-filtering --verbose -f --config -{{ filters|selectattr('short_option')|join(' -', attribute='short_option') }} --{{ filters|join(' --', attribute='long_option') }}" -- $cur ) )
+    COMPREPLY=( $( compgen -W "--version -h --help --print-path --print-config-names --print-aliases --color --disable-stderr-filtering --verbose -f --config -{{ filters|selectattr('short_option')|join(' -', attribute='short_option') }} --{{ filters|join(' --', attribute='long_option') }}" -- $cur ) )
     else
       first=${COMP_WORDS[1]}
       case "$first" in
-        --version|-h|--help|--print-path|--print-config-names)
+        --version|-h|--help|--print-path|--print-config-names|--print-aliases)
           COMPREPLY=()
           ;;
         *)

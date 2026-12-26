@@ -33,6 +33,7 @@ _rainbow() {
     '(- 1 *)--version[print program version]' \
     '(- 1 *)--print-path[print config paths]' \
     '(- 1 *)--print-config-names[print config names]' \
+    '(- 1 *)--print-aliases[print shell aliases]' \
     '*'{-v,--verbose}'[verbose mode]' \
     '--color=[when to use colors]:when:(auto always never)' \
     '--disable-stderr-filtering[disable STDERR filtering]' \

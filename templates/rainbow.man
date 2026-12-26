@@ -53,6 +53,11 @@ Common options
 
 .TP
 .B
+    \-\-print-aliases
+    Print shell aliases for the installed commands that have a config and exit.
+
+.TP
+.B
     \-f CONFIG, \-\-config CONFIG
     Load a config file defining patterns. The option can be called several times.
 

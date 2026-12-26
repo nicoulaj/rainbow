@@ -24,6 +24,7 @@ from rainbow import DEFAULT_PATH, LOGGER
 from rainbow.cli import CommandLineParser
 from rainbow.command.execute import ExecuteCommand
 from rainbow.command.noop import NoOpCommand
+from rainbow.command.print_aliases import PrintAliasesCommand
 from rainbow.command.print_config_names import PrintConfigNamesCommand
 from rainbow.command.print_path import PrintPathCommand
 from rainbow.command.stdin import STDINCommand
@@ -441,3 +442,10 @@ def test_color_invalid():
     assert len(errors) == 1
     assert "option --color: invalid choice: 'sometimes'" in errors[0]
     assert not command
+
+
+def test_print_aliases():
+    (command, errors) = parse(['--print-aliases'])
+    assert not errors
+    assert isinstance(command, PrintAliasesCommand)
+    assert command.paths == DEFAULT_PATH
