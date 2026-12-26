@@ -82,6 +82,31 @@ The syntax for writing configs is straightforward, see the
 for examples. See also the `commands support table <https://github.com/nicoulaj/rainbow/blob/master/CONTRIBUTING.md>`_.
 
 
+Writing patterns
+~~~~~~~~~~~~~~~~
+
+Patterns are `Python regular expressions <https://docs.python.org/3/library/re.html#regular-expression-syntax>`_:
+
+-  Ignore the case with ``(?i)``: ``--red='(?i)error'``
+-  Match whole words with ``\b``: ``--green='\binstalled'`` does not match ``reinstalled``
+-  Color only a part of the match with ``(?<=...)`` and ``(?=...)``: ``--blue='\d\d-\d\d(?=T)'`` colors ``12-09`` in ``12-09T12:06``
+
+In configs, a filter can have several patterns, one per line:
+::
+
+  [filters]
+  bold:
+    # Part 1
+    first pattern
+    second pattern
+
+    # Part 2
+    third pattern
+
+Filters are applied one after the other, on a text that already contains the color codes of the previous ones. If
+several filters match the same text, avoid ``^`` and ``\b`` next to it in the last ones.
+
+
 Environment variables
 ~~~~~~~~~~~~~~~~~~~~~
 
