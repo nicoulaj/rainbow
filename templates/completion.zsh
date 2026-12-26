@@ -34,6 +34,7 @@ _rainbow() {
     '(- 1 *)--print-path[print config paths]' \
     '(- 1 *)--print-config-names[print config names]' \
     '*'{-v,--verbose}'[verbose mode]' \
+    '--color=[when to use colors]:when:(auto always never)' \
     '--disable-stderr-filtering[disable STDERR filtering]' \
     '*'{-f,--config=}'[rainbow config file]:rainbow config:_rainbow_configs' \
       '(-):command name: _command_names -e' \

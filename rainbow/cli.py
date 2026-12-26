@@ -32,7 +32,15 @@ from .transformer import TransformerBuilder
 
 
 class CommandLineParser(OptionParser):
-    def __init__(self, paths=None, stdout_builder=None, stderr_builder=None, error_handler=lambda error: None):
+    def __init__(
+        self,
+        paths=None,
+        stdout_builder=None,
+        stderr_builder=None,
+        error_handler=lambda error: None,
+        enable_stdout=True,
+        enable_stderr=True,
+    ):
         OptionParser.__init__(
             self,
             prog=__prog__,
@@ -47,6 +55,8 @@ class CommandLineParser(OptionParser):
         self.stdout_builder = stdout_builder or TransformerBuilder()
         self.stderr_builder = stderr_builder or TransformerBuilder()
         self.error_handler = error_handler
+        self.enable_stdout = enable_stdout
+        self.enable_stderr = enable_stderr
         self.config_loader = ConfigLoader(self.stdout_builder, self.stderr_builder, paths, error_handler)
         self.add_option(
             '-f',
@@ -71,6 +81,13 @@ class CommandLineParser(OptionParser):
             action='callback',
             callback=self.handle_print_config_names_option,
             help='Print config names.',
+        )
+        self.add_option(
+            '--color',
+            choices=('auto', 'always', 'never'),
+            default='auto',
+            metavar='WHEN',
+            help='When to use colors: always, never, or auto (default) to use them if the output is a terminal.',
         )
         self.add_option(
             '--disable-stderr-filtering',
@@ -109,16 +126,22 @@ class CommandLineParser(OptionParser):
         except SystemExit:
             return self.command
 
+        enable = {'always': True, 'never': False}.get(values.color)
+        enable_stdout = self.enable_stdout if enable is None else enable
+        enable_stderr = self.enable_stderr if enable is None else enable
+
         if remaining_args:
             if not self.stdout_builder.transformers:
                 self.config_loader.load_config_from_command_line(remaining_args)
 
-            stdout_transformer = self.stdout_builder.build()
-            stderr_transformer = self.stderr_builder.build() if values.enable_stderr_filtering else None
+            stdout_transformer = self.stdout_builder.build() if enable_stdout else None
+            stderr_transformer = (
+                self.stderr_builder.build() if enable_stderr and values.enable_stderr_filtering else None
+            )
 
             return ExecuteCommand(remaining_args, stdout_transformer, stderr_transformer)
 
-        return STDINCommand(self.stdout_builder.build())
+        return STDINCommand(self.stdout_builder.build() if enable_stdout else None)
 
     def _process_args(self, largs, rargs, values):
         while rargs:

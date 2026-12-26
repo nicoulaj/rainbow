@@ -420,3 +420,24 @@ def test_invalid_pattern():
     (command, errors) = parse(['--red', '(', 'true'])
     assert errors == ['Invalid pattern "(": missing ), unterminated subpattern at position 0']
     assert not command
+
+
+@pytest.mark.parametrize('enabled', [True, False])
+@pytest.mark.parametrize('color', [None, 'auto', 'always', 'never'])
+def test_color(color, enabled):
+    def parse_args(*args):
+        args = [f'--color={color}', *args] if color else [*args]
+        return CommandLineParser(enable_stdout=enabled, enable_stderr=enabled).parse_args(args)
+
+    expected = {'always': True, 'never': False}.get(color, enabled)
+    assert (parse_args().transformer is not None) == expected
+    assert (parse_args('true').stdout_transformer is not None) == expected
+    assert (parse_args('true').stderr_transformer is not None) == expected
+    assert parse_args('--disable-stderr-filtering', 'true').stderr_transformer is None
+
+
+def test_color_invalid():
+    (command, errors) = parse(['--color=sometimes'])
+    assert len(errors) == 1
+    assert "option --color: invalid choice: 'sometimes'" in errors[0]
+    assert not command

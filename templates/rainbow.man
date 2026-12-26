@@ -58,6 +58,11 @@ Common options
 
 .TP
 .B
+    \-\-color WHEN
+    When to use colors: always, never, or auto (default) to use them if the output is a terminal.
+
+.TP
+.B
     \-\-disable\-stderr\-filtering
     Disable STDERR filtering, which can have unexpected effects on commands directly using tty (such as top).
 
@@ -129,6 +134,7 @@ Directory where configs are searched first.
 .TP
 .B RAINBOW_ENABLE_STDOUT, RAINBOW_ENABLE_STDERR
 Set to 1 or 0 to force or disable colors. By default, they are enabled if the output is a terminal.
+The \-\-color option takes precedence.
 
 
 .SH BUGS

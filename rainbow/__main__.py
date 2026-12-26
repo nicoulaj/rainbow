@@ -24,7 +24,6 @@ import rainbow
 
 from . import DEFAULT_PATH, LOGGER
 from .cli import CommandLineParser
-from .transformer import DummyTransformerBuilder
 
 
 def main(args=None):
@@ -45,8 +44,8 @@ def main(args=None):
 
         parser = CommandLineParser(
             paths=DEFAULT_PATH,
-            stdout_builder=None if rainbow.ENABLE_STDOUT else DummyTransformerBuilder(),
-            stderr_builder=None if rainbow.ENABLE_STDERR else DummyTransformerBuilder(),
+            enable_stdout=rainbow.ENABLE_STDOUT,
+            enable_stderr=rainbow.ENABLE_STDERR,
             error_handler=errors.append,
         )
 

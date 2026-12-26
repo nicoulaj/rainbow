@@ -47,6 +47,11 @@ command, for example:
 
      tail -f /var/log/my.log | rainbow --red=ERROR
 
+-  Colors are disabled if the output is not a terminal, use ``--color`` to keep them:
+   ::
+
+     rainbow --color=always --red=ERROR cat /var/log/my.log | less -R
+
 
 Using configs
 ~~~~~~~~~~~~~
@@ -72,7 +77,7 @@ Environment variables
 ~~~~~~~~~~~~~~~~~~~~~
 
 -  ``RAINBOW_CONFIGS``: directory where configs are searched first.
--  ``RAINBOW_ENABLE_STDOUT`` and ``RAINBOW_ENABLE_STDERR``: set to ``1`` or ``0`` to force or disable colors. By default, they are enabled if the output is a terminal.
+-  ``RAINBOW_ENABLE_STDOUT`` and ``RAINBOW_ENABLE_STDERR``: set to ``1`` or ``0`` to force or disable colors. By default, they are enabled if the output is a terminal. The ``--color`` option takes precedence.
 
 
 Installation
