@@ -45,13 +45,18 @@ class STDINCommand:
             except KeyboardInterrupt:
                 return 1
 
-        reader = codecs.getreader(self.encoding)(os.fdopen(stdin_fd, 'rb'), errors='replace')
+        # Do not use a buffered reader, it would delay the lines until its buffer is full.
+        decoder = codecs.getincrementaldecoder(self.encoding)('replace')
+        buffer = ''
         try:
             while True:
-                line = reader.readline()
-                if line:
+                data = os.read(stdin_fd, 65536)
+                lines = (buffer + decoder.decode(data, final=not data)).splitlines(keepends=True)
+                # The last line can be incomplete.
+                buffer = lines.pop() if data and lines and lines[-1].splitlines() == [lines[-1]] else ''
+                for line in lines:
                     os.write(stdout_fd, self.transformer.transform(line).encode(self.encoding, 'replace'))
-                else:
+                if not data:
                     return 0
         except KeyboardInterrupt:
             return 1

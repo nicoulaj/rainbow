@@ -17,7 +17,11 @@
 # ----------------------------------------------------------------------
 
 import os
+import select
 import signal
+import subprocess
+import sys
+from textwrap import dedent
 from threading import Timer
 
 import pytest
@@ -90,3 +94,37 @@ def test_no_transformer_interrupted(capfd):
         out, err = capfd.readouterr()
         assert out == ''
         assert err == ''
+
+
+@pytest.fixture
+def replace_command():
+    script = r"""
+        from rainbow.command.stdin import STDINCommand
+        from rainbow.transformer import ReplaceTransformer
+        STDINCommand(ReplaceTransformer('liné', 'REPLACED')).run()
+    """
+    with subprocess.Popen(
+        [sys.executable, '-c', dedent(script)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0
+    ) as process:
+        yield process
+
+
+def assert_output(process, expected, timeout=10):
+    ready = select.select([process.stdout], [], [], timeout)[0]
+    assert (process.stdout.read(100) if ready else b'') == expected
+
+
+def test_lines_are_not_delayed(replace_command):
+    for _ in range(3):
+        replace_command.stdin.write('a liné\n'.encode())
+        assert_output(replace_command, b'a REPLACED\n')
+
+
+def test_line_split_between_reads(replace_command):
+    replace_command.stdin.write(b'first\nlin\xc3')
+    assert_output(replace_command, b'first\n')
+    assert_output(replace_command, b'', timeout=0.5)
+    replace_command.stdin.write(b'\xa9\nlast')
+    assert_output(replace_command, b'REPLACED\n')
+    replace_command.stdin.close()
+    assert replace_command.stdout.read() == b'last' + ansi.ANSI_RESET_ALL.encode()
