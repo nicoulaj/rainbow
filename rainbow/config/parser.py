@@ -18,6 +18,7 @@
 
 
 import configparser
+import re
 from os.path import dirname
 
 from rainbow import LOGGER
@@ -97,9 +98,12 @@ class ConfigParser:
                         continue
 
                     for pattern in pattern_lines.splitlines():
-                        self.stdout_builder.add_mapping(pattern, resolved_filter)
-                        if enable_stderr_filtering:
-                            self.stderr_builder.add_mapping(pattern, resolved_filter)
+                        try:
+                            self.stdout_builder.add_mapping(pattern, resolved_filter)
+                            if enable_stderr_filtering:
+                                self.stderr_builder.add_mapping(pattern, resolved_filter)
+                        except re.error as e:
+                            self.error_handler(f'Invalid pattern "{pattern}" in config "{config_file}": {e}')
 
             else:
                 self.error_handler(f'Invalid section "{section}" in config "{config_file}"')

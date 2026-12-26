@@ -16,6 +16,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
+import re
 import sys
 from optparse import AmbiguousOptionError, BadOptionError, OptionGroup, OptionParser
 
@@ -143,8 +144,11 @@ class CommandLineParser(OptionParser):
     def handle_pattern_option(self, option, opt, value, parser):
         filter_name = option.get_opt_string()[2:]
         filter = FILTERS_BY_LONG_OPTION[filter_name]
-        self.stdout_builder.add_mapping(value, filter)
-        self.stderr_builder.add_mapping(value, filter)
+        try:
+            self.stdout_builder.add_mapping(value, filter)
+            self.stderr_builder.add_mapping(value, filter)
+        except re.error as e:
+            self.error(f'Invalid pattern "{value}": {e}')
 
     @staticmethod
     def handle_verbosity_option(option, opt, value, parser):

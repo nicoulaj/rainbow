@@ -414,3 +414,9 @@ def test_disable_stderr_filtering():
     assert isinstance(command, ExecuteCommand)
     assert command.stdout_transformer is not None
     assert command.stderr_transformer is None
+
+
+def test_invalid_pattern():
+    (command, errors) = parse(['--red', '(', 'true'])
+    assert errors == ['Invalid pattern "(": missing ), unterminated subpattern at position 0']
+    assert not command

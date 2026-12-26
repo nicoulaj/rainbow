@@ -382,3 +382,11 @@ def test_parse_malformed_config(tmp_path, contents):
     (_, _, errors) = parse(str(config))
     assert len(errors) == 1
     assert errors[0].startswith(f'Invalid config file "{config}": ')
+
+
+def test_parse_invalid_pattern(tmp_path):
+    config = tmp_path / 'test.cfg'
+    config.write_text('[filters]\nred: (\nblue: valid\n')
+    (stdout_transformer, stderr_transformer, errors) = parse(str(config))
+    assert errors == [f'Invalid pattern "(" in config "{config}": missing ), unterminated subpattern at position 0']
+    assert stdout_transformer.regex.pattern == stderr_transformer.regex.pattern == 'valid'
